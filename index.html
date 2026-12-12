@@ -830,7 +830,7 @@ syncAudioUI();
 document.addEventListener('pointerdown',()=>wakeAudio(),{capture:true});
 document.addEventListener('click',e=>{if(e.target.closest('button'))snd('ui')},true);
 addEventListener('keydown',e=>{if(e.code==='KeyM'&&e.target.tagName!=='INPUT'){wakeAudio();AU.mOn=!AU.mOn;setMusicVol();saveAudio();syncAudioUI();toast(AU.mOn?'מוזיקה פועלת':'מוזיקה כבויה')}});
-let skipEp=null;function skipReplay(){if(g)skipEp=g.ep;stopReplay();toast('דילגת. אפשר להסתובב בזירה עד הסבב הבא')}
+let skipEp=null;function skipReplay(){if(g)skipEp=g.ep;stopReplay();if(g&&playing()&&(g.ph==='replay'||g.ph==='pick')&&(!me.alive||!me.g.visible)){myDead=null;poisons=[];spawnAt(SPAWNS[Math.random()*SPAWNS.length|0]);me.g.visible=true}toast('דילגת. אפשר להסתובב בזירה עד הסבב הבא')}
 $('#rskip').onclick=()=>skipReplay();
 $('#lmin').onclick=e=>{const l=$('#lobby');l.classList.toggle('min');e.target.textContent=l.classList.contains('min')?'הצג':'הסתר'};
 if(innerHeight<500){$('#lobby').classList.add('min');$('#lmin').textContent='הצג'}$('#quit').onclick=leaveRoom;
