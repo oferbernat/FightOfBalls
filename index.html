@@ -68,6 +68,7 @@ body.rp #mycards,body.rp #hud{visibility:hidden}
 .tb{position:absolute;width:64px;height:64px;border-radius:50%;border:2px solid #fff6;background:#0006;color:#fff;font-weight:600;font-size:13px}
 #bJump{right:max(16px,env(safe-area-inset-right));bottom:112px}
 #bBlock{right:calc(max(16px,env(safe-area-inset-right)) + 74px);bottom:150px}
+#bWeap{right:calc(max(16px,env(safe-area-inset-right)) + 74px);bottom:220px;width:58px;height:58px;font-size:12px}
 #bCrouch{right:calc(max(16px,env(safe-area-inset-right)) + 80px);bottom:84px;width:54px;height:54px;font-size:12px}#bCrouch.on{background:#3fe0ff66}
 #bReload{right:max(16px,env(safe-area-inset-right));bottom:188px}
 .tlab{position:absolute;bottom:14px;font-size:12px;opacity:.55;pointer-events:none}
@@ -105,13 +106,15 @@ body.rp #mycards,body.rp #hud{visibility:hidden}
 #lobby.min>*:not(.lc){display:none!important}#lobby.min{width:auto}
 .lc{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #lcode{font-family:"Secular One";font-size:30px;direction:ltr;letter-spacing:.12em;color:var(--me);user-select:text;-webkit-user-select:text}
+.pubbox{width:100%;max-width:460px;background:#ffffff0d;border-radius:14px;padding:10px 12px;text-align:start}.pubh{font-weight:600;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}#pubst{font-size:12px;opacity:.6;font-weight:400}
+#publist .tr{padding:6px 10px}#publist .go{font-size:15px;padding:4px 14px;min-height:36px;box-shadow:0 3px 0 #a24e0e}.pubempty{font-size:13px;opacity:.6;padding:4px 2px}
 .aud{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;font-size:13px}.aud label{display:flex;align-items:center;gap:6px}.aud input{width:96px;accent-color:var(--me)}
 .sm{border:0;background:#ffffff1c;color:var(--ink);border-radius:9px;padding:6px 12px;min-height:36px;font-size:14px}
 .seg{display:flex;gap:4px;background:#0005;padding:4px;border-radius:12px}
 .seg button{flex:1;border:0;background:none;color:var(--ink);padding:8px 6px;border-radius:9px;min-height:40px;font-weight:600}
 .seg button.on{background:var(--sand);color:var(--dark)}.seg button:disabled{cursor:default}
 #lplayers .tr{padding:6px 10px}
-#lobby .go{font-size:18px;padding:8px 16px}
+#lobby .go{font-size:18px;padding:8px 16px}#pubtog.on{background:#2f9e5b;color:#fff}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -126,7 +129,7 @@ body.rp #mycards,body.rp #hud{visibility:hidden}
 <div id="touch">
   <div id="zL"><div class="tlab" style="left:16px">תזוזה</div><button class="tb" id="bFireL">ירי</button></div>
   <div id="zR"><div class="tlab" style="right:16px">כיוון וירי</div>
-    <button class="tb" id="bJump">קפיצה</button><button class="tb" id="bBlock">חסימה</button><button class="tb" id="bCrouch">כריעה</button><button class="tb" id="bReload">טעינה</button><button class="tb" id="bFire">ירי</button></div>
+    <button class="tb" id="bJump">קפיצה</button><button class="tb" id="bBlock">חסימה</button><button class="tb" id="bWeap">סכין</button><button class="tb" id="bCrouch">כריעה</button><button class="tb" id="bReload">טעינה</button><button class="tb" id="bFire">ירי</button></div>
 </div>
 <div class="stick" id="stL"><i></i></div><div class="stick" id="stR"><i></i></div>
 
@@ -138,17 +141,19 @@ body.rp #mycards,body.rp #hud{visibility:hidden}
   <div class="or">או</div>
   <div class="fld"><input id="jcode" maxlength="5" placeholder="קוד" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="go alt" id="join">הצטרף</button></div>
   <p class="note" id="status"></p>
+  <div class="pubbox"><div class="pubh">חדרים ציבוריים <span id="pubst"></span></div><div class="tbl" id="publist"></div></div>
   <div class="aud"><label>מוזיקה <input type="range" min="0" max="2" step=".05" data-a="mv"></label><label>אפקטים <input type="range" min="0" max="2" step=".05" data-a="sv"></label><button class="sm" data-a="mOn">מוזיקה: פועלת</button></div><button class="sm" id="cancel" style="display:none">ביטול</button>
   <div class="ctl">
-    <div><b>מחשב</b>WASD או חיצים – תזוזה<br>עכבר – כיוון, לחיצה – ירי<br>R – טעינה · רווח – קפיצה<br>קליק ימני – חסימה<br>Shift (החזקה) – כריעה · C – כריעה קבועה<br>בכריעה מאחורי קיר, היריבים לא רואים את התגית וההילות שלך</div>
+    <div><b>מחשב</b>WASD או חיצים – תזוזה<br>עכבר – כיוון, לחיצה – ירי<br>R – טעינה · רווח – קפיצה<br>קליק ימני – חסימה · גלגלת / Q / 1 / 2 – רובה או סכין<br>Shift (החזקה) – כריעה · C – כריעה קבועה<br>בכריעה מאחורי קיר, היריבים לא רואים את התגית וההילות שלך</div>
     <div><b>טלפון (עדיף לרוחב)</b>צד שמאל – ג׳ויסטיק תזוזה<br>צד ימין – ג׳ויסטיק כיוון שגם יורה<br>כפתורי טעינה, קפיצה, חסימה וכריעה בצד ימין<br>כפתור ירי (יש בשני הצדדים): מחזיקים ומחליקים כדי לכוון תוך כדי ירי</div>
-    <div><b>שלט (גם בטלפון)</b>סטיק שמאל – תזוזה · סטיק ימין – מבט<br>RT – ירי · A – קפיצה · X – טעינה<br>LB / LT – חסימה · B – כריעה<br>בבחירת קלף: חיצים ו־A · Start – התחלת משחק</div>
+    <div><b>שלט (גם בטלפון)</b>סטיק שמאל – תזוזה · סטיק ימין – מבט<br>RT – ירי · A – קפיצה · X – טעינה<br>LB / LT – חסימה · B – כריעה · Y – רובה/סכין<br>בבחירת קלף: חיצים ו־A · Start – התחלת משחק</div>
   </div>
   <p class="note">הכדורים והפיצוצים שלך פוגעים גם בך! אין קירות מסביב: מי שנופל לריק חוטף נזק ועף חזרה גבוה לזירה. אין טעינה אוטומטית: כשהמחסנית נגמרת לוחצים R. צריך חיבור לאינטרנט כדי למצוא את החדר; אחרי זה המשחק עובר ישירות בין המחשבים.</p>
 </div></div>
 
 <div id="lobby">
   <div class="lc">קוד החדר <span id="lcode"></span><button class="sm" id="copy">העתק</button><button class="sm" id="lmin">הסתר</button></div>
+  <button class="sm" id="pubtog">חדר ציבורי: כבוי</button>
   <div class="seg" id="mode"><button data-m="duel">1 נגד 1</button><button data-m="teams">2 נגד 2</button><button data-m="ffa">כל אחד לעצמו</button></div>
   <p class="note" id="mdesc"></p>
   <div class="tbl" id="lplayers"></div>
@@ -302,7 +307,7 @@ const TEAM_SPAWNS={A:[[-15,0],[-14,-13.5],[-15,12],[-17,6]],B:[[15,0],[14,13.5],
 const PAL=[0xff8a2b,0x3aa0ff,0x4cc06a,0xe0508a,0xf2d03b,0x9a6bff,0x2fd3c8,0xff5a4a];
 const CPAL=PAL.map(c=>'#'+c.toString(16).padStart(6,'0'));
 const TEAMNAME={A:'הכתומים',B:'הכחולים'},TEAMCI={A:0,B:1};
-const BASE={maxHp:100,dmg:22,fireCd:.28,ammo:3,reload:1.4,bSpeed:32,bSize:.22,bounces:0,shots:1,spread:0,homing:0,explode:0,lifesteal:0,speed:9,jumps:1,blockCd:4,knock:5,grav:7,ghost:0,blockDur:.38,regen:0,jumpV:12,grow:0,accel:0,trick:0,timed:0,burst:1,poison:0,slow:0,stun:0,tele:0,blockReload:0,dash:0,shock:0,frost:0,bombs:0,empower:0,phoenix:0,saw:0,sneaky:0,split:0,implode:0,pact:0,scav:0,blood:0,selfSafe:0,echo:0,healField:0,overpower:0,radar:0,silence:0,staticF:0,nova:0,abyss:0,borrow:0,wrath:0,curse:0,ghostBlk:0,drain:0};
+const BASE={maxHp:100,dmg:22,fireCd:.28,ammo:3,reload:1.4,bSpeed:32,bSize:.22,bounces:0,shots:1,spread:0,homing:0,explode:0,lifesteal:0,speed:9,jumps:1,blockCd:4,knock:5,grav:7,ghost:0,blockDur:.38,regen:0,jumpV:12,grow:0,accel:0,trick:0,timed:0,burst:1,poison:0,slow:0,stun:0,tele:0,blockReload:0,dash:0,shock:0,frost:0,bombs:0,empower:0,phoenix:0,saw:0,sneaky:0,split:0,implode:0,pact:0,scav:0,blood:0,selfSafe:0,echo:0,healField:0,overpower:0,radar:0,silence:0,staticF:0,nova:0,abyss:0,borrow:0,wrath:0,curse:0,ghostBlk:0,drain:0,kDmg:45,kRange:2.4,kArc:.8,kCd:.55,kLunge:0,kThrow:0,kBack:0,kLife:0,kSpeed:0,kSlow:0,kDouble:0,kParry:0,kPoison:0};
 const WHITE=new THREE.Color(0xffffff);
 function makeFighter(){
   const g=new THREE.Group();
@@ -314,11 +319,13 @@ function makeFighter(){
     const p=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),eB);p.position.set(s*.25,.05,.75);head.add(p)}
   const gun=new THREE.Group();gun.position.y=.8;g.add(gun);
   const barrel=new THREE.Mesh(new THREE.BoxGeometry(.24,.24,1),new THREE.MeshStandardMaterial({color:0x2a2233}));barrel.position.z=1.05;barrel.castShadow=true;gun.add(barrel);
+  const knife=new THREE.Group();const kb=new THREE.Mesh(new THREE.BoxGeometry(.06,.16,1),new THREE.MeshStandardMaterial({color:0xeef2f6,metalness:.25,roughness:.35,emissive:0x4a5868}));kb.position.z=1.1;knife.add(kb);
+  const kh=new THREE.Mesh(new THREE.BoxGeometry(.12,.14,.35),new THREE.MeshStandardMaterial({color:0x3a2418}));kh.position.z=.5;knife.add(kh);knife.visible=false;gun.add(knife);
   const shield=new THREE.Mesh(new THREE.SphereGeometry(1.3,24,18),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));shield.position.y=.8;g.add(shield);
   const saw=new THREE.Mesh(new THREE.TorusGeometry(3.1,.07,6,48),new THREE.MeshBasicMaterial({color:0xff4a3a,transparent:true,opacity:.7}));saw.rotation.x=Math.PI/2;saw.position.y=.5;saw.visible=false;g.add(saw);
   scene.add(g);
   const tag=document.createElement('div');tag.className='tag';tag.innerHTML='<div class="nm"></div><div class="hp"><i></i></div><div class="am"></div>';document.body.appendChild(tag);
-  return{saw,g,bodyMat,gun,shield,tag,ci:-1,color:0xffffff,bm:new THREE.MeshBasicMaterial({color:0xffffff}),pos:V(),vel:V(),aim:V(1,0,0),onGround:false,jumpsLeft:1,
+  return{knife,barrel,wp:0,swA:0,saw,g,bodyMat,gun,shield,tag,ci:-1,color:0xffffff,bm:new THREE.MeshBasicMaterial({color:0xffffff}),pos:V(),vel:V(),aim:V(1,0,0),onGround:false,jumpsLeft:1,
     hp:100,st:{...BASE},cards:[],ammo:3,reloadT:0,fireT:0,blockT:0,blockCd:0,flash:0,alive:true,reloading:false,amKey:'',nmKey:''};
 }
 function setColor(f,i){if(f.ci===i)return;f.ci=i;f.color=PAL[i%8];f.bodyMat.color.setHex(f.color);f.bm.color.setHex(f.color).lerp(WHITE,.35);f.tag.style.setProperty('--pc',CPAL[i%8])}
@@ -397,9 +404,23 @@ const CARDS=[
  {n:'רוח אופל',dm:1,d:'החסימה הופכת אותך לבלתי נראה ל־2.5 שניות.',f:s=>{s.ghostBlk=1;s.maxHp*=.65},p:['בלתי נראה אחרי חסימה'],m:['-35% חיים']},
  {n:'ברית דם',dm:1,d:'מוצץ חיים בכל פגיעה, אבל הדם שלך נוזל כל הזמן.',f:s=>{s.lifesteal+=.8;s.drain+=3},p:['80% מהנזק חוזר כחיים'],m:['מאבד 3 חיים בשנייה בסבב']},
  {n:'דם תמורת כוח',dm:1,d:'נזק עצום, אבל אתה מדמם לאט.',f:s=>{s.dmg*=1.6;s.drain+=1.5},p:['+60% נזק'],m:['מאבד 1.5 חיים בשנייה בסבב']},
+ {n:'להב ארוך',d:'הסכין מגיעה רחוק יותר.',f:s=>{s.kRange*=1.5},p:['+50% טווח סכין'],m:[]},
+ {n:'להב כבד',d:'דקירה שכואבת הרבה יותר.',f:s=>{s.kDmg*=1.6;s.kCd*=1.25},p:['+60% נזק סכין'],m:['דקירה איטית יותר']},
+ {n:'ידיים מהירות',d:'דוקר מהר מאוד.',f:s=>{s.kCd*=.6},p:['דקירה מהירה ב־40%'],m:[]},
+ {n:'זינוק',d:'כל דקירה מזנקת אותך קדימה.',f:s=>{s.kLunge+=1},p:['דקירה = זינוק קדימה'],m:[]},
+ {n:'סכין מעופפת',d:'כל דקירה גם זורקת סכין.',f:s=>{s.kThrow+=1},p:['סכין נזרקת עם כל דקירה'],m:[]},
+ {n:'דקירה בגב',d:'פגיעה מאחור כואבת פי כמה.',f:s=>{s.kBack+=1},p:['נזק ×2.5 בדקירה מאחור'],m:[]},
+ {n:'להב מורעל',d:'הסכין מרעילה.',f:s=>{s.kPoison+=1},p:['+100% נזק סכין כרעל לאורך 3 שניות'],m:[]},
+ {n:'להב ערפד',d:'כל דקירה מחזירה לך חיים.',f:s=>{s.kLife+=.5},p:['50% מנזק הסכין חוזר כחיים'],m:[]},
+ {n:'מניפת להבים',d:'חתך רחב שפוגע בכל מי שלפניך.',f:s=>{s.kArc=Math.min(1.6,s.kArc+.6)},p:['זווית חיתוך רחבה בהרבה'],m:[]},
+ {n:'רגלי נינג׳ה',d:'עם סכין ביד אתה טס.',f:s=>{s.kSpeed+=1;s.jumps+=1},p:['+30% מהירות עם סכין','+1 קפיצה באוויר'],m:[]},
+ {n:'להב קפוא',d:'דקירה מאטה את היריב.',f:s=>{s.kSlow=1},p:['האטה של 2 שניות בדקירה'],m:[]},
+ {n:'חתך כפול',d:'כל דקירה פוגעת פעמיים.',f:s=>{s.kDouble=1},p:['פגיעה שנייה בחינם'],m:[]},
+ {n:'פריסה',d:'הדקירה מחזירה כדורים שעפים מולך.',f:s=>{s.kParry=1},p:['דקירה = מגן קצר מלפנים'],m:[]},
+ {n:'להב השטן',dm:1,d:'הסכין הופכת לנשק קטלני, והרובה נחלש.',f:s=>{s.kDmg*=2.5;s.dmg*=.5},p:['נזק סכין ×2.5'],m:['חצי נזק ברובה']},
  {n:'כדורי באולינג',d:'כדורים כבדים שמעיפים ומקפצים.',f:s=>{s.bSize*=1.4;s.knock*=1.8;s.bounces+=1;s.bSpeed*=.9},p:['הדף ×1.8','+1 קפיצה לכדור'],m:['-10% מהירות כדור']},
 ];
-const ICONS={bullet:'<path d="M5 19l9-9 3-1-1 3-9 9z"/><path d="M14 10l3 3"/>',big:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',reload:'<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/>',
+const ICONS={knife:'<path d="M14 3l7 7-9 9-3-3z"/><path d="M9 16l-5 5"/>',bullet:'<path d="M5 19l9-9 3-1-1 3-9 9z"/><path d="M14 10l3 3"/>',big:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',reload:'<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/>',
  boot:'<path d="M4 17h12l4-3-3-2-3 1-2-6H6z"/><path d="M1 8h5M1 12h3"/>',spread:'<path d="M3 12h6M9 12l10-6M9 12h11M9 12l10 6"/>',glass:'<path d="M7 3h10l-2 8a3 3 0 0 1-6 0z"/><path d="M12 14v6M8 20h8"/>',
  shield:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/>',bounce:'<path d="M3 18l6-10 6 10 6-10"/>',target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>',
  boom:'<path d="M12 2l2 6 6-2-3 5 5 3-6 1 1 6-5-4-4 5v-6l-6-1 5-3-3-6 6 3z"/>',drop:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>',mag:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M7 8h10M7 13h10"/>',
@@ -429,7 +450,7 @@ const ICONMAP={'כדורים ענקיים':'big','טעינה מהירה':'reload
  'פיצוץ מתוזמן':'clock','פרץ':'dots','רעל':'skull','כדורי קרח':'snow','סנוור':'eye','טלפורט':'swirl','מגן טוען':'mag','הסתערות':'dash','גל הלם':'rings','הקפאה':'snow','פצצות':'bomb','העצמה':'up',
  'עוף החול':'flame','מסור':'saw','חמקן':'eyeoff','פיצול':'fork','קריסה':'inward','הסכם שטני':'pent','נבלה':'recycle','טעם של דם':'drop','ירייה מהירה':'arrow','חסינות עצמית':'shieldok','כדורי באולינג':'ball',
  'הגנה':'shield','הד':'echo','שדה ריפוי':'plus','עוצמה':'crown','ירי מכ״ם':'radar','השתקה':'mute','שדה סטטי':'static','סופרנובה':'nova','שעון התהום':'hourglass','כוח שאול':'bolt','זעם':'flame',
- 'נשמה ארורה':'skull','רוח אופל':'ghost','ברית דם':'drop','דם תמורת כוח':'weight'};
+ 'נשמה ארורה':'skull','רוח אופל':'ghost','ברית דם':'drop','דם תמורת כוח':'weight','להב ארוך':'knife','להב כבד':'knife','ידיים מהירות':'bolt','זינוק':'dash','סכין מעופפת':'arrow','דקירה בגב':'eye','להב מורעל':'skull','להב ערפד':'drop','מניפת להבים':'spread','רגלי נינג׳ה':'boot','להב קפוא':'snow','חתך כפול':'double','פריסה':'shieldok','להב השטן':'pent'};
 CARDS.forEach(c=>{c.i=ICONMAP[c.n]||'star';if(c.n==='הסכם שטני')c.dm=1});
 const cardIcon=(c,cls)=>`<svg class="${cls}" viewBox="0 0 24 24">${ICONS[c.i]||ICONS.star}</svg>`;
 
@@ -475,6 +496,9 @@ const SFX={
   deflect:(D,t)=>{for(let i=0;i<7;i++){const dt=i===0?0:.012+Math.random()*.11;noise(D,t+dt,{type:'bandpass',f:2600+Math.random()*4200,d:.03+Math.random()*.08,v:i===0?.55:.22+Math.random()*.18,q:3+Math.random()*6})}
     for(const f of[1870,2950,4310,5620])tone(D,t,{f:f*(.97+Math.random()*.06),type:'sine',d:.18+Math.random()*.25,v:.07});noise(D,t,{f:1200,d:.05,v:.35})},
   stepR:(D,t,p)=>SFX.step(D,t,p),
+  swing:(D,t)=>{noise(D,t,{type:'bandpass',f:900,f2:2600,a:.02,d:.16,v:.4,q:1.5})},
+  stab:(D,t)=>{tone(D,t,{f:260,f2:120,type:'triangle',d:.12,v:.35});noise(D,t,{type:'bandpass',f:2200,d:.06,v:.35,q:3})},
+  draw:(D,t)=>{noise(D,t,{type:'highpass',f:3000,f2:6000,a:.05,d:.2,v:.25});tone(D,t+.15,{f:1800,type:'sine',d:.25,v:.08})},
   step:(D,t,p)=>{noise(D,t,{f:p?260:340,f2:120,d:.07,v:.32,q:1.2});noise(D,t,{type:'bandpass',f:p?1800:2300,d:.025,v:.06})},
   jump:(D,t)=>tone(D,t,{f:280,f2:640,type:'sine',d:.12,v:.18}),
   jump2:(D,t)=>{tone(D,t,{f:460,f2:960,type:'triangle',d:.12,v:.16});noise(D,t,{type:'bandpass',f:1500,d:.08,v:.1})},
@@ -536,12 +560,14 @@ const mouse=new THREE.Vector2(.5,0);
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=true;
   if(e.code==='Space'){jumpReq=true;e.preventDefault()}
   if(replay&&(e.code==='Space'||e.code==='Enter'||e.code==='Escape')){skipReplay();e.preventDefault();return}if(e.code==='KeyC'&&!e.repeat)crouchTog=!crouchTog;if(e.code==='KeyR')reloadReq=true;
-  if(/Digit[123]/.test(e.code))choose(+e.code.slice(5)-1)});
+  if(/Digit[123]/.test(e.code)){if($('#pick').classList.contains('on'))choose(+e.code.slice(5)-1);else if(inRoom&&e.code!=='Digit3')setWeapon(e.code==='Digit2'?1:0)}
+  if(e.code==='KeyQ'&&inRoom)setWeapon(weapon?0:1)});
 addEventListener('keyup',e=>{keys[e.code]=false});
 canvas.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')mouse.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1)});
 canvas.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;touchMode=false;wakeAudio();if(fps&&inRoom&&!locked){try{const p=canvas.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(x){}return}if(e.button===0)mouseDown=true;if(e.button===2)blockReq=true});
 addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&e.button===0)mouseDown=false});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
+let wheelT=0;canvas.addEventListener('wheel',e=>{if(!inRoom)return;e.preventDefault();const n=performance.now();if(n-wheelT<180)return;wheelT=n;setWeapon(weapon?0:1)},{passive:false});
 addEventListener('touchstart',()=>{touchMode=true},{passive:true});
 let fps=true,yaw=0,pitch=0,locked=false,fireHeld=false;
 const fpsOn=()=>fps&&inRoom&&me.alive&&me.g.visible&&!replay;
@@ -563,6 +589,7 @@ $('#bJump').addEventListener('pointerdown',e=>{e.stopPropagation();jumpReq=true}
 $('#bBlock').addEventListener('pointerdown',e=>{e.stopPropagation();blockReq=true});
 $('#bReload').addEventListener('pointerdown',e=>{e.stopPropagation();reloadReq=true});
 $('#bCrouch').addEventListener('pointerdown',e=>{e.stopPropagation();crouchTog=!crouchTog});
+$('#bWeap').addEventListener('pointerdown',e=>{e.stopPropagation();setWeapon(weapon?0:1)});
 // fire buttons: hold to shoot, drag while holding to aim
 const fireTouches=new Map();
 for(const id of['#bFire','#bFireL']){const el=$(id);
@@ -666,7 +693,7 @@ function explode(b,R,mul){R=R||3*b.ex;mul=mul||.6;ring(b.p,R,b.im?0x9a6bff:0xffb
   if(b.mine&&me.alive&&me.g.visible){const c=me.pos.clone();c.y+=hitY(me);const d=c.distanceTo(b.p);if(d<R){knockMe(b.im?b.p.clone().sub(c):c.clone().sub(b.p),b.knock);if(!me.st.selfSafe)hurtMe(dm*mul*(1-d/(2*R)),'self')}}
   if(b.mine)for(const[k,r]of rem){if(!r.f.alive||r.f.blockT>0)continue;const c=r.f.pos.clone();c.y+=hitY(r.f);const d=c.distanceTo(b.p);
     if(d<R){const dir=c.sub(b.p);sendDmg(k,dm*mul*(1-d/(2*R)),dir,b.im?-b.knock*1.5:b.knock)}}}
-function sendDmg(victim,dmg,dir,k,ex){const s=me.st;let d=dmg,pz=0;if(s.poison){pz=dmg*s.poison;d=dmg*.4}
+function sendDmg(victim,dmg,dir,k,ex){const s=me.st;let d=dmg,pz=(ex&&ex.pz)||0;if(s.poison){pz+=dmg*s.poison;d=dmg*.4}
   sendEvent({t:'d',d:{v:victim,d:Math.round(d),x:r2(dir.x),z:r2(dir.z),k:r2(k),pz:Math.round(pz),sl:r2(Math.max(s.slow*1.5,(ex&&ex.sl)||0)),st:r2(s.stun),si:r2((ex&&ex.si)||0)}});
   if(s.scav&&!s.pact&&me.ammo<s.ammo&&me.reloadT<=0)me.ammo++;if(s.blood)bloodT=2}
 const curDmg=b=>b.dmg*(1+b.gr*b.age);
@@ -689,6 +716,7 @@ function upBullets(dt){const T=targets();
         b.p.copy(prev);if(b.sx>0){splitFrom(b,rv);b.sx=0}
         if(b.b>0){b.b--;b.bnc=1;b.v.copy(rv);if(b.tr)b.dmg*=1+b.tr}else dead=true;break}
     if(dead)break;
+    if(parryT>0&&!b.mine&&me.alive&&me.g.visible&&b.o!==myPeer){const c=me.pos.clone();c.y+=1;const dv=b.p.clone().sub(c);if(dv.length()<2.6&&dv.clone().setY(0).normalize().dot(me.aim.clone().setY(0).normalize())>.2){const n=dv.clone().setY(0).normalize();const vn=b.v.dot(n);if(vn<0)b.v.addScaledVector(n,-2*vn);b.o=myPeer;b.mine=true;b.mat=me.bm;b.m.material=me.bm;b.sn=false;b.m.visible=true;burst(b.p,0xffffff,5,4);snd('deflect',{at:b.p});break}}
     for(const t of T){const own=t.peer===b.o;if(own&&!(b.age>.25||b.bnc))continue;const c=t.f.pos.clone();c.y+=hitY(t.f);const d=c.distanceTo(b.p);
       if(t.f.blockT>0&&d<1.3+rr){const n=b.p.clone().sub(c);n.y*=.15;if(n.lengthSq()<1e-6)n.copy(b.v).negate().setY(0);n.normalize();const vn=b.v.dot(n);if(vn<0)b.v.addScaledVector(n,-2*vn);
         b.p.copy(c).addScaledVector(n,1.35+rr);b.o=t.peer;b.mine=t.isMe;b.mat=t.f.bm;if(!b.lf)b.m.material=t.f.bm;b.sn=false;b.m.visible=true;b.life=Math.max(b.life,1.5);
@@ -700,8 +728,9 @@ function upBullets(dt){const T=targets();
   else{b.m.position.copy(b.p);if(b.gr)b.m.scale.setScalar(rr);if(b.sn&&b.age>.12)b.m.visible=false}}}
 function upFx(dt){for(let i=fx.length-1;i>=0;i--){const e=fx[i];e.life-=dt;
   if(e.k==='p'){e.v.y-=18*dt;e.m.position.addScaledVector(e.v,dt);e.m.rotation.x+=dt*8;e.m.scale.multiplyScalar(1-dt*1.8)}
+  else if(e.k==='sl'){e.m.material.opacity=Math.max(0,e.life/.16)*.75;e.m.scale.multiplyScalar(1+dt*1.5)}
   else{const k=1-e.life/.3;e.m.scale.setScalar(.3+e.R*k);e.m.material.opacity=1-k}
-  if(e.life<=0){scene.remove(e.m);if(e.k==='ex')e.m.material.dispose();fx.splice(i,1)}}}
+  if(e.life<=0){scene.remove(e.m);if(e.k==='ex'||e.k==='sl')e.m.material.dispose();if(e.k==='sl')e.m.geometry.dispose();fx.splice(i,1)}}}
 // ---------- block powers ----------
 function enemiesNear(R){const out=[];for(const[k,r]of rem){if(!r.f.alive)continue;const d=r.f.pos.distanceTo(me.pos);if(d<R)out.push([k,r,d])}return out}
 function doBlock(echo){const s=me.st;me.blockT=s.blockDur;if(!echo)me.blockCd=abyssFree()?.2:s.blockCd;snd('block');const c=me.pos.clone();c.y+=.8;
@@ -772,6 +801,7 @@ function mqttConnect(url,clientId,onMsg){return new Promise((res,rej)=>{let ws;t
   const pkt=(h,body)=>{const hd=[h];let n=body.length;do{let d=n%128;n=Math.floor(n/128);if(n>0)d|=128;hd.push(d)}while(n>0);return cat(Uint8Array.from(hd),body)};
   const api={open:()=>ok&&ws.readyState===1,onclose:null,buffered:()=>ws.bufferedAmount||0,
     pub(topic,obj){if(ws.readyState!==1)return;try{ws.send(pkt(0x30,cat(str(topic),enc.encode(JSON.stringify(obj)))))}catch(e){}},
+    pubR(topic,obj){if(ws.readyState!==1)return;try{ws.send(pkt(0x31,cat(str(topic),obj?enc.encode(JSON.stringify(obj)):new Uint8Array(0))))}catch(e){}},
     sub(topic){try{ws.send(pkt(0x82,cat(Uint8Array.from([0,1]),str(topic),Uint8Array.from([0]))))}catch(e){}},
     close(){clearInterval(ping);api.onclose=null;try{ws.send(Uint8Array.from([0xe0,0]))}catch(e){}try{ws.close()}catch(e){}}};
   ws.onopen=()=>{try{ws.send(pkt(0x10,cat(str('MQTT'),Uint8Array.from([4,2,0,30]),str(clientId))))}catch(e){}};
@@ -780,7 +810,7 @@ function mqttConnect(url,clientId,onMsg){return new Promise((res,rej)=>{let ws;t
       if(buf.length<i+len)return;const first=buf[0],type=first>>4,body=buf.slice(i,i+len);buf=buf.slice(i+len);
       if(type===2){if(body[1]!==0){clearTimeout(to);try{ws.close()}catch(e){}return rej(new Error('refused'))}ok=true;clearTimeout(to);ping=setInterval(()=>{try{ws.send(Uint8Array.from([0xc0,0]))}catch(e){}},20000);res(api)}
       else if(type===3){const tl=(body[0]<<8)|body[1];const q=(first>>1)&3;const topic=dec.decode(body.subarray(2,2+tl));const pl=body.subarray(2+tl+(q?2:0));
-        let m=null;try{m=JSON.parse(dec.decode(pl))}catch(e){}if(m&&typeof m==='object')onMsg(topic,m)}}};
+        let m=null;if(pl.length)try{m=JSON.parse(dec.decode(pl))}catch(e){}if(m&&typeof m==='object')onMsg(topic,m);else if(!pl.length)onMsg(topic,{clear:1})}}};
   ws.onerror=()=>{};ws.onclose=()=>{clearInterval(ping);if(!ok){clearTimeout(to);rej(new Error('closed'))}else if(api.onclose)api.onclose()}})}
 function relayPub(m){if(!relayTopics)return;const t=isHost?relayTopics.down:relayTopics.up;for(const r of relays)if(r.open())r.pub(t,m)}
 function closeRelays(){for(const r of relays)try{r.close()}catch(e){}relays=[];relayTopics=null}
@@ -849,11 +879,11 @@ async function relayJoin(c,why){const tok=joinTok;status(why+' – מתחבר ד
   status('מחפש את החדר דרך שרת הממסר…');
   const hello=setInterval(()=>{if(tok===joinTok)hostConn.send({t:'hello'})},600);hostConn.send({t:'hello'});
   const to2=setTimeout(()=>{if(!got&&tok===joinTok){clearInterval(hello);fail('לא נמצא חדר עם הקוד הזה. בדוק את הקוד ושהחדר עדיין פתוח אצל המארח.')}},10000)}
-function enterRoom(){lastWn=0;inN.clear();rtt=0;stSeq=0;inRoom=true;jt=Date.now();resetStats();g=myG=null;lastEp=lastPh=null;myDead=pickedEp=votedEp=null;myTeam=null;world={};lastHostMsg=performance.now();
+function enterRoom(){stopBrowse();isPublic=false;clearInterval(pubTimer);if(typeof $!=='undefined'){$('#pubtog').textContent='חדר ציבורי: כבוי';$('#pubtog').classList.remove('on')}lastWn=0;inN.clear();rtt=0;stSeq=0;inRoom=true;jt=Date.now();resetStats();g=myG=null;lastEp=lastPh=null;myDead=pickedEp=votedEp=null;myTeam=null;world={};lastHostMsg=performance.now();
   if(isHost){myG=newG();g=myG}
   $('#lcode').textContent=code;$('#menu').classList.remove('on');spawnAt(SPAWNS[Math.random()*SPAWNS.length|0]);me.g.visible=true;
   status('');busy(false)}
-function leaveRoom(){try{hostU&&hostU.close()}catch(e){}hostU=null;for(const u of uconns.values())try{u.close()}catch(e){}uconns=new Map();inRoom=false;buildMap(0);joinTok++;const op=peer,oc=hostConn,old=conns;
+function leaveRoom(){if(isHost&&isPublic){pubClear();isPublic=false;clearInterval(pubTimer)}setTimeout(startBrowse,600);try{hostU&&hostU.close()}catch(e){}hostU=null;for(const u of uconns.values())try{u.close()}catch(e){}uconns=new Map();inRoom=false;buildMap(0);joinTok++;const op=peer,oc=hostConn,old=conns;
   if(isHost)relayPub({t:'bye'});for(const c of old.values())if(!c.relay)try{c.send({t:'bye'})}catch(e){}
   const rl=relays;relays=[];relayTopics=null;setTimeout(()=>{for(const r of rl)try{r.close()}catch(e){}},200);
   peer=null;hostConn=null;conns=new Map();inbox.clear();try{oc&&oc.close()}catch(e){}
@@ -877,9 +907,10 @@ function handleEvent(m){if(!idOk(m.o)||m.o===myPeer||!m.d||typeof m.d!=='object'
   if(m.t==='f'){if(!r||!r.f.alive)return;const pp=cleanPrm(m.d.bp),op=va(m.d.p);spawnVolley(m.o,r.f.bm,op,va(m.d.v).clampLength(0,150),pp,false);snd('shootR',{at:op,p:pp.r,v:.75})}
   else if(m.t==='d'){if(m.d.v!==myPeer||!me.alive||!damageOn()||me.blockT>0)return;knockMe(V(num(m.d.x),0,num(m.d.z)),clamp(num(m.d.k,5),-60,60));hurtMe(clamp(num(m.d.d,0),0,600),m.o);
     const pz=clamp(num(m.d.pz,0),0,2000);if(pz>0&&me.alive)poisons.push({dps:pz/3,t:3,from:m.o});slowT=Math.max(slowT,clamp(num(m.d.sl,0),0,8));stunT=Math.max(stunT,clamp(num(m.d.st,0),0,1.5));silenceT=Math.max(silenceT,clamp(num(m.d.si,0),0,5))}
-  else if(m.t==='x'){ring(va(m.d.p),clamp(num(m.d.R,2),.5,8),clamp(num(m.d.c,0xffffff)|0,0,0xffffff),false)}
+  else if(m.t==='x'){if(m.d.sl){const a=va(m.d.a);if(a.lengthSq()>.01){slashFx(va(m.d.p),a.normalize(),clamp(num(m.d.w,.8),.2,1.7),clamp(num(m.d.R,2.5),.5,6),0xffffff);if(r)r.f.swA=.2;snd('swing',{at:va(m.d.p),v:.8})}}
+    else ring(va(m.d.p),clamp(num(m.d.R,2),.5,8),clamp(num(m.d.c,0xffffff)|0,0,0xffffff),false)}
   else if(m.t==='h'){if(m.d.s===myPeer&&me.st.lifesteal&&me.alive)me.hp=Math.min(me.st.maxHp,me.hp+clamp(num(m.d.d,0),0,500)*me.st.lifesteal)}}
-function myPres(){return{iv:invisT>0?1:0,rs:skipEp,cr:me.crouch?1:0,sw:me.st.saw?1:0,ld:lobbyDeadT>0?1:0,nm:nick,jt,tm:myTeam,sp:spectating()?1:0,p:[r2(me.pos.x),r2(me.pos.y),r2(me.pos.z)],v:[r2(me.vel.x),r2(me.vel.y),r2(me.vel.z)],a:[r2(me.aim.x),r2(me.aim.y),r2(me.aim.z)],
+function myPres(){return{wp:weapon,iv:invisT>0?1:0,rs:skipEp,cr:me.crouch?1:0,sw:me.st.saw?1:0,ld:lobbyDeadT>0?1:0,nm:nick,jt,tm:myTeam,sp:spectating()?1:0,p:[r2(me.pos.x),r2(me.pos.y),r2(me.pos.z)],v:[r2(me.vel.x),r2(me.vel.y),r2(me.vel.z)],a:[r2(me.aim.x),r2(me.aim.y),r2(me.aim.z)],
   hp:Math.max(0,Math.round(me.hp)),mh:me.st.maxHp,am:me.ammo,ma:me.st.ammo,rl:me.reloadT>0?1:0,bl:me.blockT>0?1:0,dead:myDead,pick:pickedEp,vote:votedEp}}
 function sendState(){if(!inRoom||!myPeer)return;
   stTick++;const busy=t=>{const dc=t&&t.dataChannel;return!!(dc&&dc.bufferedAmount>32768)};const relayBusy=()=>relays.some(r=>r.buffered&&r.buffered()>32768);
@@ -891,9 +922,31 @@ function sendState(){if(!inRoom||!myPeer)return;
     else{const t=hostU&&hostU.open?hostU:hostConn;if(t&&t.open&&!busy(t))try{t.send(m)}catch(e){}}
     if(hostConn&&hostConn.open&&performance.now()-pingT>2000){pingT=performance.now();try{hostConn.send({t:'pi',ts:pingT})}catch(e){}}}}
 function resetStats(){me.st={...BASE};me.cards=[];me.hp=me.st.maxHp;me.ammo=me.st.ammo;me.reloadT=0}
-function spawnAt(s){me.launchT=0;launchDir=null;crouchTog=false;me.pos.set(s[0],0,s[1]);for(const b of boxes)if(ov(me.pos,b))me.pos.y=b.max.y;poisons=[];slowT=stunT=0;me.vel.set(0,0,0);me.aim.set(-Math.sign(s[0])||0,0,-Math.sign(s[1])||0);if(me.aim.lengthSq()<.1)me.aim.set(1,0,0);me.aim.normalize();
+function spawnAt(s){swingT=0;parryT=0;me.launchT=0;launchDir=null;crouchTog=false;me.pos.set(s[0],0,s[1]);for(const b of boxes)if(ov(me.pos,b))me.pos.y=b.max.y;poisons=[];slowT=stunT=0;me.vel.set(0,0,0);me.aim.set(-Math.sign(s[0])||0,0,-Math.sign(s[1])||0);if(me.aim.lengthSq()<.1)me.aim.set(1,0,0);me.aim.normalize();
   me.hp=me.st.maxHp;me.ammo=me.st.ammo;me.reloadT=me.fireT=me.blockT=me.blockCd=0;me.alive=true;yaw=Math.atan2(me.aim.x,me.aim.z);pitch=0}
 $('#lleave').onclick=leaveRoom;
+// ---------- public rooms (announced on the relay servers) ----------
+const PUBT='sbavim3d-v1/public/';let isPublic=false,pubTimer=0,browse=null,browseTok=0;const pubRooms=new Map();
+function pubInfo(){return{c:code,n:nick.slice(0,14),pl:rosterCache.length,m:(myG&&myG.mode)||'ffa',ph:(myG&&myG.ph)||'lobby',t:Date.now(),v:1}}
+function pubSend(){if(!(isHost&&inRoom&&isPublic))return;let ok=false;for(const r of relays)if(r.open()){r.pubR(PUBT+code,pubInfo());ok=true}return ok}
+function pubClear(c){for(const r of relays)if(r.open())r.pubR(PUBT+(c||code),null)}
+function setPublic(on){if(!isHost)return;if(on&&!relays.some(r=>r.open())){toast('אין חיבור לשרתי הממסר, אי אפשר לפרסם כרגע');return}
+  isPublic=on;clearInterval(pubTimer);if(on){pubSend();pubTimer=setInterval(pubSend,4000);toast('החדר מופיע עכשיו ברשימת החדרים הציבוריים')}else pubClear();
+  $('#pubtog').textContent=on?'חדר ציבורי: פועל':'חדר ציבורי: כבוי';$('#pubtog').classList.toggle('on',on)}
+$('#pubtog').onclick=()=>setPublic(!isPublic);
+addEventListener('pagehide',()=>{if(isHost&&isPublic)pubClear()});
+async function startBrowse(){if(browse||inRoom)return;const tok=++browseTok;$('#pubst').textContent='מתחבר…';
+  for(const u of BROKERS){try{const api=await mqttConnect(u,'b'+Math.random().toString(36).slice(2,10),(t,m)=>{if(tok!==browseTok)return;const c=t.slice(PUBT.length);
+      if(!/^[a-z0-9]{5}$/.test(c))return;if(m.clear||!m.v)pubRooms.delete(c);else pubRooms.set(c,{n:typeof m.n==='string'?m.n.slice(0,14):'?',pl:clamp(num(m.pl,1)|0,0,8),m:MODES.includes(m.m)?m.m:'ffa',ph:PH.includes(m.ph)?m.ph:'lobby',t:num(m.t,0)});renderPub()});
+    if(tok!==browseTok){api.close();return}browse=api;api.sub(PUBT+'+');api.onclose=()=>{if(browse===api){browse=null;if(!inRoom)setTimeout(startBrowse,3000)}};$('#pubst').textContent='מתעדכן בזמן אמת';renderPub();return}catch(e){}}
+  if(tok===browseTok)$('#pubst').textContent='אין חיבור לרשימה כרגע'}
+function stopBrowse(){browseTok++;if(browse){const b=browse;browse=null;b.close()}}
+const MODEN={duel:'1 נגד 1',teams:'2 נגד 2',ffa:'כל אחד לעצמו'};
+function renderPub(){const el=$('#publist');const now=Date.now();const rows=[...pubRooms.entries()].filter(([c,r])=>Math.abs(now-r.t)<25000).sort((a,b)=>b[1].t-a[1].t);
+  if(!rows.length){el.innerHTML='<div class="pubempty">אין כרגע חדרים ציבוריים. אפשר ליצור חדר ולהפוך אותו לציבורי מהלובי.</div>';return}
+  el.innerHTML=rows.map(([c,r])=>`<div class="tr"><span class="n">החדר של ${esc(r.n)}</span><span class="v">${MODEN[r.m]} · ${r.pl} שחקנים · ${r.ph==='lobby'?'בלובי':'במשחק'}</span><button class="go" data-c="${c}">הצטרף</button></div>`).join('')}
+$('#publist').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;$('#jcode').value=b.dataset.c;$('#join').click()});
+setInterval(()=>{if(!inRoom){if(!browse)startBrowse();renderPub()}},5000);startBrowse();
 function syncAudioUI(){for(const el of document.querySelectorAll('.aud [data-a]')){const k=el.dataset.a;if(k==='mOn')el.textContent=AU.mOn?'מוזיקה: פועלת (M)':'מוזיקה: כבויה (M)';else el.value=AU[k]}}
 for(const el of document.querySelectorAll('.aud [data-a]')){const k=el.dataset.a;
   if(k==='mOn')el.addEventListener('click',()=>{wakeAudio();AU.mOn=!AU.mOn;setMusicVol();saveAudio();syncAudioUI()});
@@ -1003,6 +1056,7 @@ function ui(dt){
     $('#mdesc').textContent=MDESC[mode]+(isHost?'':' (המארח בוחר מצב)');
     const pl=rosterCache.map(r=>r.peer);const tm=teamsFromPres(pl);
     $('#lplayers').innerHTML=rosterCache.map((r,i)=>`<div class="tr"><span class="dot" style="background:${CPAL[mode==='teams'?TEAMCI[tm[r.peer]]:i%8]}"></span><span class="n">${esc(nameOf(r.peer))}</span><span class="v">${mode==='teams'?TEAMNAME[tm[r.peer]]+' · ':''}${r.peer===hostId?'מארח':''}${r.peer===myPeer?' · אתה':''}</span></div>`).join('');
+    $('#pubtog').style.display=isHost?'block':'none';
     $('#swap').style.display=mode==='teams'?'block':'none';$('#swap').textContent=myTeam==='A'?'עבור לכחולים':'עבור לכתומים';
     const cs=canStart(mode,pl,tm);$('#lstart').style.display=isHost?'block':'none';$('#lstart').disabled=!cs.ok;
     $('#lwait').textContent=isHost?(cs.ok?`${pl.length} שחקנים בחדר. אפשר להתחיל!`:pl.length<2?'שלח לחברים את הקוד ומחכים שמישהו יצטרף…':cs.why):`מחכים ש${nameOf(hostId)} יתחיל את המשחק…`}
@@ -1018,7 +1072,7 @@ function choose(i){if(!g||g.ph!=='pick'||!g.lo.includes(myPeer)||pickedEp===g.ep
 $('#cards').addEventListener('click',e=>{const b=e.target.closest('.card');if(b)choose(+b.dataset.i)});
 
 // ---------- visuals ----------
-function visF(f){if(f===me)f.saw.visible=!!me.st.saw;if(f.saw.visible)f.saw.rotation.z+=.15;f.g.position.copy(f.pos);f.g.rotation.y=Math.atan2(f.aim.x,f.aim.z);f.gun.rotation.x=-Math.asin(clamp(f.aim.y,-1,1));
+function visF(f){f.knife.visible=f.wp===1;f.barrel.visible=f.wp!==1;if(f.swA>0){f.swA-=.016;f.gun.rotation.y=Math.sin((1-f.swA/.2)*Math.PI)*1.1}else f.gun.rotation.y=0;if(f===me)f.saw.visible=!!me.st.saw;if(f.saw.visible)f.saw.rotation.z+=.15;f.g.position.copy(f.pos);f.g.rotation.y=Math.atan2(f.aim.x,f.aim.z);f.gun.rotation.x=-Math.asin(clamp(f.aim.y,-1,1));
   f.bodyMat.emissiveIntensity=f.flash>0?.7:0;f.shield.material.opacity=f.blockT>0&&!f.occl?.35:0;
   const sq=f.onGround?1:1+clamp(f.vel.y*.015,-.12,.12);f.cs=(f.cs||1)+((f.crouch?.62:1)-(f.cs||1))*.3;f.g.scale.set(2-sq,sq*f.cs,2-sq)}
 function tag(f,name,isMe){const el=f.tag;if(replay||(!isMe&&f.occl)){el.style.display='none';return}const v=f.pos.clone();v.y+=2.2;v.project(cam);if(!f.g.visible||!inRoom||v.z>1||(isMe&&fpsOn())){el.style.display='none';return}el.style.display='block';
@@ -1034,7 +1088,7 @@ function upRemote(k,r,dt){const pr=r.pres,f=r.f;const tp=va(pr.p);const age=clam
   f.vel.copy(va(pr.v));const a=va(pr.a);if(a.lengthSq()>.01)f.aim.copy(a.normalize());
   const h=clamp(num(pr.hp,100),0,2000);if(h<f.hp)f.flash=.15;f.hp=h;f.st.maxHp=clamp(num(pr.mh,100),1,2000);
   if(pr.cr){r.losT=(r.losT||0)-dt;if(r.losT<=0){r.losT=.12;f.occl=losBlocked(cam.position,f.pos.clone().add(V(0,hitY(f)+.3,0)))}}else{f.occl=false;r.losT=0}
-  f.crouch=!!pr.cr;f.blockT=pr.bl?1:0;f.onGround=Math.abs(f.vel.y)<.5;f.flash-=dt;f.ammo=clamp(num(pr.am,0)|0,0,40);f.st.ammo=clamp(num(pr.ma,3)|0,0,40);f.reloading=!!pr.rl;
+  f.wp=pr.wp===1?1:0;f.crouch=!!pr.cr;f.blockT=pr.bl?1:0;f.onGround=Math.abs(f.vel.y)<.5;f.flash-=dt;f.ammo=clamp(num(pr.am,0)|0,0,40);f.st.ammo=clamp(num(pr.ma,3)|0,0,40);f.reloading=!!pr.rl;
   let vis=!!g&&!pr.sp;if(vis&&g.ph!=='lobby')vis=g.pl.includes(k)&&pr.dead!==g.ep;else if(vis)vis=!pr.ld;
   if(f.alive&&!vis&&g&&(((g.ph==='fight'||g.ph==='roundEnd')&&pr.dead===g.ep)||(g.ph==='lobby'&&pr.ld))){const c=f.pos.clone();c.y+=.8;burst(c,f.color,34,11);snd('kill',{at:c});shake(.3)}
   f.alive=vis;f.g.visible=vis&&!pr.iv;f.saw.visible=!!pr.sw&&!f.occl}
@@ -1103,9 +1157,10 @@ let ringKey='',abWasReady=true;
 const arc=(a0,a1,r)=>{const p=a=>[Math.sin(a)*r,-Math.cos(a)*r];const[x0,y0]=p(a0),[x1,y1]=p(a1);return`M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 ${a1-a0>Math.PI?1:0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`};
 function upAbilityHud(){const on=fpsOn(),ring=$('#ammoRing');ring.style.display=on?'block':'none';if(!on)return;
   const st=me.st,R=36;let key;
-  if(st.pact)key='p'+(me.hp<=4?1:0);else if(me.reloadT>0)key='r'+Math.floor((1-me.reloadT/st.reload)*40);else key=me.ammo+'/'+st.ammo;
+  if(weapon===1)key='k'+Math.ceil(Math.max(0,swingT)/Math.max(.05,st.kCd)*20);else if(st.pact)key='p'+(me.hp<=4?1:0);else if(me.reloadT>0)key='r'+Math.floor((1-me.reloadT/st.reload)*40);else key=me.ammo+'/'+st.ammo;
   if(key!==ringKey){ringKey=key;let h='';
-    if(st.pact){h=`<circle class="s" r="${R}"/><text y="${R+16}">${me.hp<=4?'ירייה אחרונה!':'∞'}</text>`}
+    if(weapon===1){const f=1-Math.max(0,swingT)/Math.max(.05,st.kCd);h=`<circle class="bg" r="${R}"/>${f>.999?`<circle class="s" r="${R}"/>`:f>.01?`<path class="rl" d="${arc(0,f*Math.PI*2,R)}"/>`:''}<text y="${R+16}">סכין</text>`}
+    else if(st.pact){h=`<circle class="s" r="${R}"/><text y="${R+16}">${me.hp<=4?'ירייה אחרונה!':'∞'}</text>`}
     else if(me.reloadT>0){const f=1-me.reloadT/st.reload;h=`<circle class="bg" r="${R}"/>${f>0.001?`<path class="rl" d="${f>=.999?arc(0,Math.PI*2-.001,R):arc(0,f*Math.PI*2,R)}"/>`:''}<text y="${R+16}">טוען</text>`}
     else{const n=Math.max(1,st.ammo),gap=Math.min(.22,1.2/n),seg=Math.PI*2/n;
       for(let i=0;i<n;i++){const a0=i*seg+gap/2,a1=(i+1)*seg-gap/2;h+=`<path class="s${i<me.ammo?'':' e'}" d="${arc(a0,Math.max(a0+.02,a1),R)}"/>`}
@@ -1119,6 +1174,34 @@ function upAbilityHud(){const on=fpsOn(),ring=$('#ammoRing');ring.style.display=
   if(ready&&!abWasReady){ab.classList.remove('flash');void ab.offsetWidth;ab.classList.add('flash')}abWasReady=ready;
   ab.querySelector('.key').textContent=gp?'LB':touchMode?'חסימה':'קליק ימני';
   ab.querySelector('svg').style.opacity=ready?1:.45}
+// ---------- knife ----------
+let weapon=0,swingT=0,parryT=0,wSwapT=0;
+function setWeapon(w){if(w===weapon)return;weapon=w;me.wp=w;wSwapT=.25;snd(w?'draw':'ui');toast(w?'סכין':'רובה')}
+function slashFx(p,a,arcW,R,c){const sh=new THREE.Mesh(new THREE.RingGeometry(R*.55,R,20,1,-arcW,arcW*2),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.75,side:THREE.DoubleSide,depthWrite:false}));
+  sh.position.copy(p);sh.rotation.order='YXZ';sh.rotation.set(-Math.PI/2,Math.atan2(a.x,a.z)-Math.PI/2,0);scene.add(sh);fx.push({m:sh,k:'sl',life:.16})}
+function knifeHits(){const s=me.st,a=me.aim.clone().setY(0).normalize(),eye=me.pos.clone().add(V(0,1,0));let hit=false;
+  for(const[k,r]of rem){if(!r.f.alive)continue;const d=r.f.pos.clone().sub(me.pos);if(Math.abs(d.y)>2.2)continue;const flat=d.clone().setY(0),dist=flat.length();
+    if(dist>s.kRange+.7)continue;if(dist>.3&&Math.acos(clamp(flat.normalize().dot(a),-1,1))>s.kArc)continue;if(losBlocked(eye,r.f.pos.clone().add(V(0,hitY(r.f),0))))continue;
+    let dm=s.kDmg*dmgMul();if(s.kBack){const fa=r.f.aim.clone().setY(0);if(fa.lengthSq()>.01&&fa.normalize().dot(a)>.4)dm*=1+1.5*s.kBack}
+    sendDmg(k,dm,d,7,{sl:s.kSlow?2:0,pz:s.kPoison?s.kDmg*s.kPoison:0});r.f.flash=.15;hit=true;if(s.kLife&&me.alive)me.hp=Math.min(s.maxHp,me.hp+dm*s.kLife);
+    burst(r.f.pos.clone().add(V(0,1,0)),r.f.color,10,5)}
+  if(hit)snd('stab')}
+function swing(){const s=me.st;if(swingT>0||!me.alive||stunT>0||silenceT>0||wSwapT>0)return;swingT=s.kCd*(borrowOn()?.66:1);parryT=s.kParry?.28:0;
+  me.swA=.2;vmSwing=.22;snd('swing');const a=me.aim.clone().setY(0).normalize();const p=me.pos.clone().add(V(0,1.1,0)).addScaledVector(a,.9);
+  slashFx(p,a,s.kArc,s.kRange+.4,0xffffff);sendEvent({t:'x',d:{p:[r2(p.x),r2(p.y),r2(p.z)],a:[r2(a.x),0,r2(a.z)],R:r2(s.kRange+.4),w:r2(s.kArc),sl:1}});
+  if(s.kLunge){me.vel.addScaledVector(a,11*s.kLunge);me.vel.y=Math.max(me.vel.y,3);me.launchT=.18}
+  if(damageOn())knifeHits();if(s.kDouble)setTimeout(()=>{if(inRoom&&me.alive&&damageOn())knifeHits()},150);
+  if(s.kThrow){const o=gunOrigin();fireRaw(o,me.aim.clone().multiplyScalar(40),{...myPrm(),d:r2(s.kDmg*.6*s.kThrow*dmgMul()),r:.16,b:0,h:0,e:0,g:5,k:4,n:1,sp:0,gh:0,gr:0,ac:0,tr:0,tm:0,sx:0,sn:0,im:0,lf:0})}}
+// first-person viewmodel (knife or gun)
+let vmSwing=0;const vm=new THREE.Group();scene.add(cam);cam.add(vm);
+const vmKnife=new THREE.Group();{const b=new THREE.Mesh(new THREE.BoxGeometry(.035,.09,.55),new THREE.MeshStandardMaterial({color:0xf2f6fa,metalness:.25,roughness:.35,emissive:0x5a6878}));b.position.z=-.28;vmKnife.add(b);
+  const h=new THREE.Mesh(new THREE.BoxGeometry(.06,.08,.2),new THREE.MeshStandardMaterial({color:0x3a2418}));h.position.z=.08;vmKnife.add(h)}
+const vmGun=new THREE.Mesh(new THREE.BoxGeometry(.12,.14,.6),new THREE.MeshStandardMaterial({color:0x2a2233,roughness:.5}));
+vm.add(vmKnife,vmGun);vm.scale.setScalar(.42);vm.position.set(.2,-.17,-.38);
+function upViewmodel(dt){const on=fpsOn();vm.visible=on;if(!on)return;vmKnife.visible=weapon===1;vmGun.visible=weapon===0;vmGun.position.set(0,0,-.1);
+  const bob=Math.hypot(me.vel.x,me.vel.z)>1&&me.onGround?Math.sin(performance.now()/90)*.012:0;vm.position.y=-.17+bob-(wSwapT>0?wSwapT*.5:0);
+  vmSwing=Math.max(0,vmSwing-dt);const k=vmSwing>0?Math.sin((1-vmSwing/.22)*Math.PI):0;vmKnife.rotation.set(-.2-k*.9,.5-k*1.6,-.4+k*.6);vmKnife.position.set(-k*.25,k*.08,0);
+  vmGun.rotation.x=me.fireT>me.st.fireCd*.6?.12:0}
 // ---------- gamepad ----------
 let gp=null,gpPrev=[],gpWas=false,pickSel=0,stickNav=0;
 function pollPad(){gp=null;let pads=[];try{pads=navigator.getGamepads?navigator.getGamepads():[]}catch(e){}
@@ -1128,7 +1211,7 @@ function pollPad(){gp=null;let pads=[];try{pads=navigator.getGamepads?navigator.
   const now=[];for(let i=0;i<17;i++)now[i]=b(i);const prev=gpPrev;gpPrev=now;
   return{b,press:i=>now[i]&&!prev[i],ax:i=>{const v=gp&&gp.axes[i]||0;return Math.abs(v)<.15?0:(v-Math.sign(v)*.15)/.85}}}
 function padActions(pad,dt){
-  if(pad.press(0))jumpReq=true;if(pad.press(2))reloadReq=true;if(pad.press(4)||pad.press(6))blockReq=true;if(pad.press(1))crouchTog=!crouchTog;
+  if(pad.press(3)&&inRoom)setWeapon(weapon?0:1);if(pad.press(0))jumpReq=true;if(pad.press(2))reloadReq=true;if(pad.press(4)||pad.press(6))blockReq=true;if(pad.press(1))crouchTog=!crouchTog;
   if(replay&&!$('#pick').classList.contains('on')&&(pad.press(0)||pad.press(9))){jumpReq=false;skipReplay();return}
   if($('#pick').classList.contains('on')){const n=offer.length;let mv=0;if(pad.press(14))mv=-1;if(pad.press(15))mv=1;
     const x=pad.ax(0);stickNav-=dt;if(Math.abs(x)>.6&&stickNav<=0){mv=x>0?1:-1;stickNav=.3}if(Math.abs(x)<.3)stickNav=0;
@@ -1158,12 +1241,13 @@ function loop(now){requestAnimationFrame(loop);const raw=Math.min(1,Math.max(0,(
     const overlay=!!replay||$('#pick').classList.contains('on')||$('#setend').classList.contains('on');
     if(frozen||overlay){mx=mz=0;fire=false}
     me.crouch=!gp&&!touchMode&&(keys.ShiftLeft||keys.ShiftRight)?true:crouchTog;
-    {const mul=(stunT>0?0:1)*(slowT>0?.5:1)*(bloodT>0?1.4:1)*(me.crouch?.5:1);mx*=mul;mz*=mul}
+    {const mul=(stunT>0?0:1)*(slowT>0?.5:1)*(bloodT>0?1.4:1)*(me.crouch?.5:1)*(weapon===1?1.15+.3*me.st.kSpeed:1);mx*=mul;mz*=mul}
     const vy0=me.vel.y,gr0=me.onGround;drive(me,dt,mx,mz,!frozen&&!overlay&&stunT<=0&&jumpReq);if(me.onGround&&!gr0&&vy0<-9)snd('land',{v:clamp(-vy0/22,.3,1)});
     me.fireT-=dt;me.blockT-=dt;me.blockCd-=dt;me.flash-=dt;
     if(me.st.regen&&performance.now()-lastHurt>2000)me.hp=Math.min(me.st.maxHp,me.hp+me.st.regen*dt);
     if(me.reloadT>0){me.reloadT-=dt;if(me.reloadT<=0){me.reloadT=0;me.ammo=me.st.ammo;snd('reloadDone')}}
-    if(reloadReq&&!frozen)startReload();if(fire&&stunT<=0)tryFire();
+    swingT-=dt;parryT-=dt;wSwapT-=dt;$('#bWeap').textContent=weapon?'רובה':'סכין';
+    if(reloadReq&&!frozen)startReload();if(fire&&stunT<=0){if(weapon===1)swing();else if(wSwapT<=0)tryFire()}
     if(blockReq&&!frozen&&me.blockCd<=0&&stunT<=0&&silenceT<=0&&!abyssLocked())doBlock()}
   jumpReq=blockReq=reloadReq=false;
   if(inRoom)upEffects(dt);
@@ -1177,7 +1261,7 @@ function loop(now){requestAnimationFrame(loop);const raw=Math.min(1,Math.max(0,(
   const ovl=$('#pick').classList.contains('on')||$('#setend').classList.contains('on');if(ovl&&locked)try{document.exitPointerLock()}catch(e){}
   $('#view').style.display='none';
   eyeH+=((me.crouch?.78:1.25)-eyeH)*Math.min(1,dt*14);$('#bCrouch').classList.toggle('on',!!me.crouch);
-  upAbilityHud();
+  upViewmodel(dt);upAbilityHud();
   {const fh=$('#fhud'),on=fpsOn();fh.style.display=on?'block':'none';
     if(on){const pct=clamp(me.hp/me.st.maxHp*100,0,100);fh.querySelector('i').style.width=pct+'%';fh.querySelector('span').textContent=`${Math.ceil(Math.max(0,me.hp))} / ${me.st.maxHp}`;fh.classList.toggle('low',pct<30);
       const k=me.reloadT>0?'r'+Math.floor((1-me.reloadT/me.st.reload)*10):me.ammo+'/'+me.st.ammo;
@@ -1199,7 +1283,7 @@ function loop(now){requestAnimationFrame(loop);const raw=Math.min(1,Math.max(0,(
     const rk=gp?'X':touchMode?'כפתור טעינה':'R';
     const stt=silenceT>0?'מושתק! · ':invisT>0?'בלתי נראה · ':abyssLocked()?`חסימה נעולה עוד ${Math.ceil(15-roundT())} שנ׳ · `:abyssFree()?'חסימה בלי הגבלה! · ':stunT>0?'מסונוור! · ':slowT>0?'מואט · ':poisons.length?'מורעל · ':'';
     const blk=me.blockCd>0?`חסימה בעוד ${me.blockCd.toFixed(1)}`:'חסימה מוכנה';
-    hint.textContent=stt+(me.st.pact?(me.hp<=4?'עוד ירייה אחת והורגת את עצמך! · ':'תחמושת אינסופית · '):me.reloadT>0?'טוען… · ':empty?`המחסנית ריקה – ${rk} לטעינה · `:`כדורים ${me.ammo}/${me.st.ammo} · ${rk} לטעינה · `)+blk}
+    hint.textContent=weapon===1?stt+(touchMode?'סכין · כפתור ירי לדקירה · ':'סכין · לחיצה לדקירה · גלגלת להחלפה · ')+blk:stt+(me.st.pact?(me.hp<=4?'עוד ירייה אחת והורגת את עצמך! · ':'תחמושת אינסופית · '):me.reloadT>0?'טוען… · ':empty?`המחסנית ריקה – ${rk} לטעינה · `:`כדורים ${me.ammo}/${me.st.ammo} · ${rk} לטעינה · `)+blk}
   else if(inRoom&&lobbyDeadT>0){hint.style.display='block';hint.classList.remove('warn');hint.textContent='נפסלת – חוזר עוד רגע…'}
   else if(inRoom&&g&&g.ph!=='lobby'){hint.style.display='block';hint.classList.remove('warn');hint.textContent=playing()?'נפסלת בסבב הזה – צופה עד הסבב הבא':'אתה צופה – תצטרף בסט הבא'}
   else hint.style.display='none';
