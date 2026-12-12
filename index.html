@@ -18,6 +18,7 @@ button,input{font:inherit}button{cursor:pointer}
 .pl{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;text-shadow:0 1px 2px #000}
 .dot{width:12px;height:12px;border-radius:50%;flex:none}
 .pips{display:flex;gap:3px}.pips b{width:9px;height:9px;border-radius:50%;border:1.5px solid #fff8}.pips b.on{background:#fff;border-color:#fff}
+#net{font-size:12px;background:#0007;padding:3px 8px;border-radius:8px;white-space:nowrap;display:none}
 #rnd{font-family:"Secular One";font-size:15px;opacity:.9;white-space:nowrap;text-shadow:0 1px 2px #000}
 #hbtn{display:flex;gap:6px}#view{pointer-events:auto;border:0;background:#0006;color:var(--ink);border-radius:9px;padding:6px 12px;font-size:13px;min-height:34px;display:none}
 #ammoRing{position:fixed;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;pointer-events:none;z-index:4;display:none;overflow:visible}
@@ -112,7 +113,7 @@ body.rp #mycards,body.rp #hud{visibility:hidden}
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="hud"><div id="board"></div><div id="rnd"></div><div id="hbtn"><button id="view">גוף ראשון (V)</button><button id="quit">עזוב</button></div></div>
+<div id="hud"><div id="board"></div><div id="rnd"></div><div id="net"></div><div id="hbtn"><button id="view">גוף ראשון (V)</button><button id="quit">עזוב</button></div></div>
 <div id="cross"></div><svg id="ammoRing" viewBox="-48 -48 96 96"></svg><div id="fhud"><div class="bar"><i></i><span></span></div><div class="am"></div><div id="abil"><div class="ic"><div class="cd"></div><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z" fill="#7ff3ff" opacity=".9"/><path d="M12 5.2l5 1.9v4c0 3.4-2.1 6.4-5 7.7z" fill="#0b0f19" opacity=".35"/></svg><div class="num"></div></div><div class="key"></div></div></div><div id="lockmsg">לחץ על המסך כדי לכוון עם העכבר · Esc לשחרור</div>
 <div id="mycards"></div>
 <div id="replay"><div class="bar t"><span class="rec"></span>שידור חוזר<span id="rslow">הילוך איטי</span></div><div class="bar b"><span id="rwait"></span><button id="rskip">דלג (רווח)</button></div></div>
@@ -210,18 +211,34 @@ Object.assign(sun.shadow.camera,{left:-27,right:27,top:24,bottom:-24,near:1,far:
 // ---------- arenas (a different map every round) ----------
 const boxes=[];const arena=new THREE.Group();scene.add(arena);
 const MAPS=[
- {n:'החצר',c:[0xf3e4c4,0x7a4a6b,0xf2b84b,0xd8674a,0x1d1724,0xd9c59c],b:[[0,0,0,4,2.2,4,'b'],[-8,0,-6,2,1.6,4,'b'],[8,0,6,2,1.6,4,'b'],[-8,0,8,3,1.2,2,'b'],[8,0,-8,3,1.2,2,'b'],
-   [-12,2.6,-10,6,.5,4,'p'],[12,2.6,10,6,.5,4,'p'],[-16.5,0,-10,2,1.4,3,'b'],[16.5,0,10,2,1.4,3,'b'],[0,3.4,-6,5,.5,3,'p'],[0,3.4,6,5,.5,3,'p']]},
- {n:'המבוך',c:[0xdfe8d0,0x3f5a4a,0x9bc46a,0x5b8c6a,0x13201a,0xc4d1b4],b:[[-9,0,-4,1,2.6,16,'b'],[9,0,4,1,2.6,16,'b'],[0,0,-8,10,2.6,1,'b'],[0,0,8,10,2.6,1,'b'],
-   [-4,0,2,1,2.6,6,'b'],[4,0,-2,1,2.6,6,'b'],[-15,0,-6,5,1.2,1,'b'],[15,0,6,5,1.2,1,'b'],[0,0,0,2,1.2,2,'b'],[-14,0,9,3,1.2,1,'b'],[14,0,-9,3,1.2,1,'b']]},
- {n:'הגשרים',c:[0xd9e6f2,0x3d4a7a,0xf2d16b,0x6a83c4,0x111628,0xbccbe0],b:[[0,3,0,24,.5,3,'p'],[-13,0,3.5,2,1.6,2,'b'],[13,0,-3.5,2,1.6,2,'b'],[0,3,-9,3,.5,10,'p'],[0,3,9,3,.5,10,'p'],
-   [-7,0,-7,3,1.4,3,'b'],[7,0,7,3,1.4,3,'b'],[-7,0,8,2,1.4,2,'b'],[7,0,-8,2,1.4,2,'b']],fl:[[-12.5,-1,0,17,1,32],[12.5,-1,0,17,1,32],[0,-1,-13,8,1,6],[0,-1,13,8,1,6]]},
- {n:'היער',c:[0xe8dcc8,0x5a3d2b,0xb3863a,0x7a5a3a,0x1a120c,0xd3c3a8],b:[[-10,0,-8,1.3,4,1.3,'b'],[-3,0,-9,1.3,4,1.3,'b'],[4,0,-7,1.3,4,1.3,'b'],[10,0,-9,1.3,4,1.3,'b'],
+ {n:'החצר',gl:0xff9a3c,c:[0xf3e4c4,0x7a4a6b,0xf2b84b,0xd8674a,0,0xd9c59c],b:[[0,0,0,4,2.2,4,'b'],[0,2.2,0,1,.6,1,'g'],[-8,0,-6,2,1.6,4,'b'],[8,0,6,2,1.6,4,'b'],[-8,0,8,3,1.2,2,'b'],[8,0,-8,3,1.2,2,'b'],
+   [-12,2.6,-10,6,.5,4,'p'],[12,2.6,10,6,.5,4,'p'],[-16.5,0,-10,2,1.4,3,'b'],[16.5,0,10,2,1.4,3,'b'],[0,3.4,-6,5,.5,3,'p'],[0,3.4,6,5,.5,3,'p'],
+   [18.5,0,-12,2,4,2,'b'],[18.5,4,-12,2.6,.3,2.6,'g'],[-18.5,0,12,2,4,2,'b'],[-18.5,4,12,2.6,.3,2.6,'g'],[-4,0,-11,1,1.8,1,'g'],[4,0,11,1,1.8,1,'g']],
+   j:[[0,0,10.5,18,0,-4],[0,0,-10.5,18,0,4],[17,0,-9,19,1.5,-3],[-17,0,9,19,-1.5,3]]},
+ {n:'המבוך',gl:0x7dff6a,c:[0xdfe8d0,0x3f5a4a,0x9bc46a,0x5b8c6a,0,0xc4d1b4],b:[[-9,0,-4,1,2.6,16,'b'],[9,0,4,1,2.6,16,'b'],[0,0,-8,10,2.6,1,'b'],[0,0,8,10,2.6,1,'b'],
+   [-4,0,2,1,2.6,6,'b'],[4,0,-2,1,2.6,6,'b'],[-9,2.6,-4,1,.2,16,'g'],[9,2.6,4,1,.2,16,'g'],[0,2.6,-8,10,.2,1,'g'],[0,2.6,8,10,.2,1,'g'],
+   [-15,0,-6,5,1.2,1,'b'],[15,0,6,5,1.2,1,'b'],[0,0,0,2,1.2,2,'b'],[0,2.6,0,4,.4,4,'p'],[-14,0,9,3,1.2,1,'b'],[14,0,-9,3,1.2,1,'b'],
+   [-11.5,0,-12,1,2.6,5,'b'],[11.5,0,12,1,2.6,5,'b'],[6,0,-12,1,2.6,4,'b'],[-6,0,12,1,2.6,4,'b']],
+   j:[[-6,0,-4,17,5,3],[6,0,4,17,-5,-3]]},
+ {n:'הגשרים',gl:0x6ab8ff,c:[0xd9e6f2,0x3d4a7a,0xf2d16b,0x6a83c4,0,0xbccbe0],b:[[0,3,0,24,.5,3,'p'],[-13,0,3.5,2,1.6,2,'b'],[13,0,-3.5,2,1.6,2,'b'],[0,3,-9,3,.5,10,'p'],[0,3,9,3,.5,10,'p'],
+   [-7,0,-7,3,1.4,3,'b'],[7,0,7,3,1.4,3,'b'],[-7,0,8,2,1.4,2,'b'],[7,0,-8,2,1.4,2,'b'],[0,6,0,4,.4,4,'p'],
+   [-11.8,3.5,1.3,.4,1.2,.4,'g'],[-11.8,3.5,-1.3,.4,1.2,.4,'g'],[11.8,3.5,1.3,.4,1.2,.4,'g'],[11.8,3.5,-1.3,.4,1.2,.4,'g'],[-15,0,-10,1,2.5,1,'g'],[15,0,10,1,2.5,1,'g']],
+   fl:[[-12.5,-1,0,17,1,32],[12.5,-1,0,17,1,32],[0,-1,-13,8,1,6],[0,-1,13,8,1,6]],
+   j:[[-8,0,4,16,0,-4],[8,0,-4,16,0,4],[-5,3.5,0,16,4,0],[5,3.5,0,16,-4,0]]},
+ {n:'היער',gl:0xc4ff4a,c:[0xe8dcc8,0x5a3d2b,0xb3863a,0x7a5a3a,0,0xd3c3a8],b:[[-10,0,-8,1.3,4,1.3,'b'],[-3,0,-9,1.3,4,1.3,'b'],[4,0,-7,1.3,4,1.3,'b'],[10,0,-9,1.3,4,1.3,'b'],
    [-7,0,-2,1.3,4,1.3,'b'],[0,0,-1,1.3,4,1.3,'b'],[7,0,1,1.3,4,1.3,'b'],[-10,0,5,1.3,4,1.3,'b'],[-2,0,7,1.3,4,1.3,'b'],[5,0,8,1.3,4,1.3,'b'],[11,0,5,1.3,4,1.3,'b'],
-   [-13,0,-4,1.3,4,1.3,'b'],[13,0,4,1.3,4,1.3,'b'],[-5,0,3,5,.9,1,'b'],[5,0,-4,5,.9,1,'b'],[-3,4,-9,4,.4,4,'p'],[7,4,1,4,.4,4,'p'],[-10,4,5,4,.4,4,'p']]},
- {n:'המגדל',c:[0xf2d6d6,0x6b2d3d,0xffb3a0,0xc4506a,0x200e15,0xdfbcbc],b:[[0,0,0,6,3.5,6,'b'],[6.5,0,0,2,1.2,3,'b'],[4,0,0,2,2.4,3,'b'],[-6.5,0,0,2,1.2,3,'b'],[-4,0,0,2,2.4,3,'b'],
-   [0,0,-10,8,1.2,1,'b'],[0,0,10,8,1.2,1,'b'],[-12,2.4,-8,5,.5,4,'p'],[12,2.4,8,5,.5,4,'p'],[-8.9,0,-8,1.5,1.3,2,'b'],[8.9,0,8,1.5,1.3,2,'b'],[-10,0,8,2,1.6,2,'b'],[10,0,-8,2,1.6,2,'b']]},
- {n:'הזירה הפתוחה',c:[0xfff1d6,0x8a5a2b,0xffd36b,0xe08a3a,0x22170c,0xead6b0],b:[[-6,0,0,1.2,1.1,6,'b'],[6,0,0,1.2,1.1,6,'b'],[0,0,-6,6,1.1,1.2,'b'],[0,0,6,6,1.1,1.2,'b'],[0,2.8,0,4,.5,4,'p']],fl:[[-12,-1,0,18,1,32],[12,-1,0,18,1,32],[0,-1,-9.5,6,1,13],[0,-1,9.5,6,1,13]]},
+   [-13,0,-4,1.3,4,1.3,'b'],[13,0,4,1.3,4,1.3,'b'],[-5,0,3,5,.9,1,'b'],[5,0,-4,5,.9,1,'b'],[-3,4,-9,4,.4,4,'p'],[7,4,1,4,.4,4,'p'],[-10,4,5,4,.4,4,'p'],
+   [4,4,-7,3.5,.4,3.5,'p'],[-2,4,7,3.5,.4,3.5,'p'],[1,4.4,-8,4,.3,1,'p'],
+   [-15,0,-10,1,.8,1,'g'],[15,0,10,1,.8,1,'g'],[3,0,14,1,.8,1,'g'],[-3,0,-14,1,.8,1,'g'],[-6,0,-6,.8,.6,.8,'g'],[6,0,5,.8,.6,.8,'g']],
+   j:[[-3,0,-4,21,0,-3.5],[7,0,6,21,0,-3.5],[-10,0,10,21,0,-3.5],[-2,0,10.5,19,0,-3]]},
+ {n:'המגדל',gl:0xff5a8a,c:[0xf2d6d6,0x6b2d3d,0xffb3a0,0xc4506a,0,0xdfbcbc],b:[[0,0,0,6,3.5,6,'b'],[0,3.5,0,3,2.2,3,'b'],[0,5.7,0,1.2,.8,1.2,'g'],[6.5,0,0,2,1.2,3,'b'],[4,0,0,2,2.4,3,'b'],[-6.5,0,0,2,1.2,3,'b'],[-4,0,0,2,2.4,3,'b'],
+   [0,0,-10,8,1.2,1,'b'],[0,0,10,8,1.2,1,'b'],[-12,2.4,-8,5,.5,4,'p'],[12,2.4,8,5,.5,4,'p'],[-8.9,0,-8,1.5,1.3,2,'b'],[8.9,0,8,1.5,1.3,2,'b'],[-10,0,8,2,1.6,2,'b'],[10,0,-8,2,1.6,2,'b'],
+   [-3,3.5,-3,.6,1,.6,'g'],[3,3.5,3,.6,1,.6,'g'],[-3,3.5,3,.6,1,.6,'g'],[3,3.5,-3,.6,1,.6,'g'],[-12,2.9,-8,1,.3,1,'g'],[12,2.9,8,1,.3,1,'g']],
+   j:[[0,0,-7.5,18,0,5.5],[0,0,7.5,18,0,-5.5]]},
+ {n:'הזירה הפתוחה',gl:0xffc34a,c:[0xfff1d6,0x8a5a2b,0xffd36b,0xe08a3a,0,0xead6b0],b:[[-6,0,0,1.2,1.1,6,'b'],[6,0,0,1.2,1.1,6,'b'],[0,0,-6,6,1.1,1.2,'b'],[0,0,6,6,1.1,1.2,'b'],[0,2.8,0,4,.5,4,'p'],
+   [-10,0,-10,1,3,1,'g'],[10,0,10,1,3,1,'g'],[-10,0,10,1,3,1,'g'],[10,0,-10,1,3,1,'g'],[0,3.3,0,1,.3,1,'g']],
+   fl:[[-12,-1,0,18,1,32],[12,-1,0,18,1,32],[0,-1,-9.5,6,1,13],[0,-1,9.5,6,1,13]],
+   j:[[-9,0,0,18.5,8,0],[9,0,0,18.5,-8,0]]},
  {n:'הקניון',gl:0xffa040,c:[0xf0d2b0,0x6b3a22,0xe0a060,0xb0603a,0,0xd8b48c],b:[[-5,0,-5.5,18,5,2,'b'],[5,0,5.5,18,5,2,'b'],
    [10,0,-6,3,5,3,'b'],[-10,0,6,3,5,3,'b'],[0,5,0,3,.4,9,'p'],[10,5,0,2,.4,9,'p'],[-10,5,0,2,.4,9,'p'],
    [-6,0,0,1.5,1,1.5,'b'],[6,0,-1,1.5,1.3,1.5,'b'],[0,0,1.5,1,.8,1,'b'],[-14,0,9,3,1.4,1.5,'b'],[14,0,-9,3,1.4,1.5,'b'],[-6,0,11,2,1.2,2,'b'],[6,0,-11,2,1.2,2,'b'],
@@ -430,6 +447,7 @@ function drive(f,dt,mx,mz,jump){const sp=f.st.speed,acc=(f.onGround?70:32)*dt*(f
   moveF(f,dt)}
 
 // ---------- game state helpers ----------
+let uconns=new Map(),hostU=null,stSeq=0,lastWn=0,rtt=0,pingT=0,stTick=0;const inN=new Map();
 let peer=null,hostConn=null,conns=new Map(),inbox=new Map(),world={},inRoom=false,isHost=false,myPeer=null,hostId=null,code='',nick='',jt=0,myTeam=null;
 const rem=new Map();
 let g=null,myG=null,lastEp=null,lastPh=null,myDead=null,pickedEp=null,votedEp=null,offer=[],offerEp=null,rosterCache=[],lobbyMode='ffa';
@@ -593,7 +611,7 @@ function mqttConnect(url,clientId,onMsg){return new Promise((res,rej)=>{let ws;t
   const str=s=>{const b=enc.encode(s);const a=new Uint8Array(b.length+2);a[0]=b.length>>8;a[1]=b.length&255;a.set(b,2);return a};
   const cat=(...xs)=>{let n=0;for(const x of xs)n+=x.length;const a=new Uint8Array(n);let o=0;for(const x of xs){a.set(x,o);o+=x.length}return a};
   const pkt=(h,body)=>{const hd=[h];let n=body.length;do{let d=n%128;n=Math.floor(n/128);if(n>0)d|=128;hd.push(d)}while(n>0);return cat(Uint8Array.from(hd),body)};
-  const api={open:()=>ok&&ws.readyState===1,onclose:null,
+  const api={open:()=>ok&&ws.readyState===1,onclose:null,buffered:()=>ws.bufferedAmount||0,
     pub(topic,obj){if(ws.readyState!==1)return;try{ws.send(pkt(0x30,cat(str(topic),enc.encode(JSON.stringify(obj)))))}catch(e){}},
     sub(topic){try{ws.send(pkt(0x82,cat(Uint8Array.from([0,1]),str(topic),Uint8Array.from([0]))))}catch(e){}},
     close(){clearInterval(ping);api.onclose=null;try{ws.send(Uint8Array.from([0xe0,0]))}catch(e){}try{ws.close()}catch(e){}}};
@@ -634,6 +652,8 @@ function tryCreate(n){const tok=++joinTok;const c=genCode();const p=new Peer(PRE
   const prs=hostRelay(c,tok);prs.forEach(pr=>pr.then(api=>{if(api){relayAny=true;open()}}));Promise.all(prs).then(()=>{relayDone=true;maybeFail()});
   p.on('open',()=>{if(peer!==p)return;open()});
   p.on('connection',cn=>{if(peer!==p)return;
+    if(cn.metadata&&cn.metadata.u){cn.on('open',()=>{if(peer===p)uconns.set(cn.peer,cn)});cn.on('data',d=>{if(peer===p&&conns.has(cn.peer))hostRecv(cn.peer,d)});
+      cn.on('close',()=>{if(uconns.get(cn.peer)===cn)uconns.delete(cn.peer)});cn.on('error',()=>{});return}
     cn.on('open',()=>{if(peer!==p){try{cn.close()}catch(e){}return}if(conns.size>=7){try{cn.send({t:'full'})}catch(e){}setTimeout(()=>cn.close(),400);return}conns.set(cn.peer,cn)});
     cn.on('data',d=>{if(peer===p)hostRecv(cn.peer,d)});cn.on('close',()=>{if(peer!==p||conns.get(cn.peer)!==cn)return;conns.delete(cn.peer);inbox.delete(cn.peer)});cn.on('error',()=>{})});
   p.on('error',e=>{if(peer!==p)return;
@@ -649,7 +669,8 @@ $('#join').onclick=()=>{if(noPeerLib())return;const c=$('#jcode').value;if(c.len
     status('2/3 מחפש את החדר…');myPeer=id;const cn=p.connect(PREFIX+c,{reliable:true,serialization:'json'});hostConn=cn;
     watchIce(cn,()=>fallback('החיבור הישיר נחסם ברשת'));
     setTimeout(()=>{if(peer===p&&stage===2&&!inRoom){stage=3;status('3/3 מתחבר ישירות למארח…')}},2500);
-    cn.on('open',()=>{if(peer!==p||hostConn!==cn)return;clearTimeout(to);stopWait();code=c;hostId=PREFIX+c;isHost=false;enterRoom()});
+    cn.on('open',()=>{if(peer!==p||hostConn!==cn)return;clearTimeout(to);stopWait();code=c;hostId=PREFIX+c;isHost=false;enterRoom();
+      try{const u=p.connect(PREFIX+c,{reliable:false,serialization:'json',metadata:{u:1}});u.on('open',()=>{if(peer===p)hostU=u});u.on('data',d=>{if(peer===p)clientRecv(d)});u.on('close',()=>{if(hostU===u)hostU=null});u.on('error',()=>{})}catch(e){}});
     cn.on('data',d=>{if(peer===p&&hostConn===cn)clientRecv(d)});
     cn.on('close',()=>{if(peer!==p||hostConn!==cn||!inRoom)return;leaveRoom();status('המארח סגר את החדר או שהחיבור נותק.');toast('החיבור למארח נותק')});
     cn.on('error',()=>{})});
@@ -669,11 +690,11 @@ async function relayJoin(c,why){const tok=joinTok;status(why+' – מתחבר ד
   status('מחפש את החדר דרך שרת הממסר…');
   const hello=setInterval(()=>{if(tok===joinTok)hostConn.send({t:'hello'})},600);hostConn.send({t:'hello'});
   const to2=setTimeout(()=>{if(!got&&tok===joinTok){clearInterval(hello);fail('לא נמצא חדר עם הקוד הזה. בדוק את הקוד ושהחדר עדיין פתוח אצל המארח.')}},10000)}
-function enterRoom(){inRoom=true;jt=Date.now();resetStats();g=myG=null;lastEp=lastPh=null;myDead=pickedEp=votedEp=null;myTeam=null;world={};lastHostMsg=performance.now();
+function enterRoom(){lastWn=0;inN.clear();rtt=0;stSeq=0;inRoom=true;jt=Date.now();resetStats();g=myG=null;lastEp=lastPh=null;myDead=pickedEp=votedEp=null;myTeam=null;world={};lastHostMsg=performance.now();
   if(isHost){myG=newG();g=myG}
   $('#lcode').textContent=code;$('#menu').classList.remove('on');spawnAt(SPAWNS[Math.random()*SPAWNS.length|0]);me.g.visible=true;
   status('');busy(false)}
-function leaveRoom(){inRoom=false;buildMap(0);joinTok++;const op=peer,oc=hostConn,old=conns;
+function leaveRoom(){try{hostU&&hostU.close()}catch(e){}hostU=null;for(const u of uconns.values())try{u.close()}catch(e){}uconns=new Map();inRoom=false;buildMap(0);joinTok++;const op=peer,oc=hostConn,old=conns;
   if(isHost)relayPub({t:'bye'});for(const c of old.values())if(!c.relay)try{c.send({t:'bye'})}catch(e){}
   const rl=relays;relays=[];relayTopics=null;setTimeout(()=>{for(const r of rl)try{r.close()}catch(e){}},200);
   peer=null;hostConn=null;conns=new Map();inbox.clear();try{oc&&oc.close()}catch(e){}
@@ -684,10 +705,12 @@ function sendEvent(m){if(!inRoom)return;
   if(isHost){m.o=myPeer;sendAll(m)}
   else if(hostConn&&hostConn.open)try{hostConn.send(m)}catch(e){}}
 function hostRecv(id,m){if(!m||typeof m!=='object')return;
-  if(m.t==='s'){if(m.d&&typeof m.d==='object')inbox.set(id,{pres:m.d,t:performance.now()});return}
+  if(m.t==='pi'){const c=conns.get(id);if(c)try{c.send({t:'po',ts:num(m.ts,0)})}catch(e){}return}
+  if(m.t==='s'){const n=num(m.n,0);if(n&&n<=(inN.get(id)||0))return;if(n)inN.set(id,n);if(m.d&&typeof m.d==='object')inbox.set(id,{pres:m.d,t:performance.now()});return}
   if(m.t==='f'||m.t==='h'||m.t==='d'||m.t==='x'){const out={t:m.t,o:id,d:m.d};sendAll(out,id);handleEvent(out)}}
 function clientRecv(m){if(!m||typeof m!=='object')return;
-  if(m.t==='w'){if(m.all&&typeof m.all==='object')world=m.all;const cg=cleanG(m.g);if(cg)g=cg;return}
+  if(m.t==='po'){rtt=Math.max(0,performance.now()-num(m.ts,0));return}
+  if(m.t==='w'){const n=num(m.n,0);if(n&&n<=lastWn)return;if(n)lastWn=n;if(m.all&&typeof m.all==='object')world=m.all;const cg=cleanG(m.g);if(cg)g=cg;return}
   if(m.t==='full'){leaveRoom();status('החדר מלא (8 שחקנים).');return}
   if(m.t==='bye'||m.t==='hello'){return}
   handleEvent(m)}
@@ -700,8 +723,14 @@ function handleEvent(m){if(!idOk(m.o)||m.o===myPeer||!m.d||typeof m.d!=='object'
 function myPres(){return{rs:skipEp,cr:me.crouch?1:0,sw:me.st.saw?1:0,ld:lobbyDeadT>0?1:0,nm:nick,jt,tm:myTeam,sp:spectating()?1:0,p:[r2(me.pos.x),r2(me.pos.y),r2(me.pos.z)],v:[r2(me.vel.x),r2(me.vel.y),r2(me.vel.z)],a:[r2(me.aim.x),r2(me.aim.y),r2(me.aim.z)],
   hp:Math.max(0,Math.round(me.hp)),mh:me.st.maxHp,am:me.ammo,ma:me.st.ammo,rl:me.reloadT>0?1:0,bl:me.blockT>0?1:0,dead:myDead,pick:pickedEp,vote:votedEp}}
 function sendState(){if(!inRoom||!myPeer)return;
-  if(isHost){const all={[myPeer]:myPres()};for(const[k,v]of inbox)all[k]=v.pres;const m={t:'w',all,g:myG};sendAll(m)}
-  else if(hostConn&&hostConn.open)try{hostConn.send({t:'s',d:myPres()})}catch(e){}}
+  stTick++;const busy=t=>{const dc=t&&t.dataChannel;return!!(dc&&dc.bufferedAmount>32768)};const relayBusy=()=>relays.some(r=>r.buffered&&r.buffered()>32768);
+  if(isHost){const all={[myPeer]:myPres()};for(const[k,v]of inbox)all[k]=v.pres;const m={t:'w',n:++stSeq,all,g:myG};let rel=false;
+    for(const c of conns.values()){if(c.relay){rel=true;continue}const u=uconns.get(c.peer);const t=u&&u.open?u:c;if(!t.open||busy(t))continue;try{t.send(m)}catch(e){}}
+    if(rel&&stTick%2===0&&!relayBusy())relayPub(m)}
+  else{const m={t:'s',n:++stSeq,d:myPres()};
+    if(hostConn&&hostConn.relay){if(stTick%2===0&&!relayBusy()&&hostConn.open)hostConn.send(m)}
+    else{const t=hostU&&hostU.open?hostU:hostConn;if(t&&t.open&&!busy(t))try{t.send(m)}catch(e){}}
+    if(hostConn&&hostConn.open&&performance.now()-pingT>2000){pingT=performance.now();try{hostConn.send({t:'pi',ts:pingT})}catch(e){}}}}
 function resetStats(){me.st={...BASE};me.cards=[];me.hp=me.st.maxHp;me.ammo=me.st.ammo;me.reloadT=0}
 function spawnAt(s){me.launchT=0;launchDir=null;crouchTog=false;me.pos.set(s[0],0,s[1]);for(const b of boxes)if(ov(me.pos,b))me.pos.y=b.max.y;poisons=[];slowT=stunT=0;me.vel.set(0,0,0);me.aim.set(-Math.sign(s[0])||0,0,-Math.sign(s[1])||0);if(me.aim.lengthSq()<.1)me.aim.set(1,0,0);me.aim.normalize();
   me.hp=me.st.maxHp;me.ammo=me.st.ammo;me.reloadT=me.fireT=me.blockT=me.blockCd=0;me.alive=true;yaw=Math.atan2(me.aim.x,me.aim.z);pitch=0}
@@ -757,7 +786,7 @@ function net(dt){if(!inRoom)return;
   if(isHost){const now=performance.now();for(const[k,v]of inbox){if(now-v.t>6000||!conns.has(k)){inbox.delete(k);continue}if(v.pres&&typeof v.pres.nm==='string')live.set(k,v.pres)}}
   else for(const k of Object.keys(world).slice(0,9)){if(k===myPeer||!idOk(k))continue;const pr=world[k];if(pr&&typeof pr==='object'&&typeof pr.nm==='string')live.set(k,pr)}
   for(const[k,r]of rem)if(!live.has(k)){dropFighter(r.f);rem.delete(k)}
-  for(const[k,pr]of live){let r=rem.get(k);if(!r){r={f:makeFighter(),pres:{},nm:''};rem.set(k,r)}r.pres=pr;r.nm=pr.nm.slice(0,14)||'שחקן'}
+  for(const[k,pr]of live){let r=rem.get(k);if(!r){r={f:makeFighter(),pres:{},nm:'',upd:0};rem.set(k,r)}if(r.pres!==pr)r.upd=performance.now();r.pres=pr;r.nm=pr.nm.slice(0,14)||'שחקן'}
   const ro=[...live.keys()].map(k=>({peer:k,jt:k===hostId?-1:num(live.get(k).jt,0)}));ro.push({peer:myPeer,jt:isHost?-1:jt});
   ro.sort((a,b)=>a.jt-b.jt||(a.peer<b.peer?-1:1));rosterCache=ro;
   if(myTeam===null&&(isHost||live.has(hostId))){let a=0,b=0;for(const pr of live.values()){if(pr.tm==='A')a++;else if(pr.tm==='B')b++}myTeam=b<a?'B':'A'}
@@ -800,6 +829,7 @@ function ui(dt){
   if(inGame&&teamsMode())$('#board').innerHTML=['A','B'].map(t=>`<div class="pl"><span class="dot" style="background:${CPAL[TEAMCI[t]]}"></span><span>${TEAMNAME[t]}${g.tm[myPeer]===t?' (אתה)':''}</span><span class="pips">${pips(g.sc[t]||0)}</span></div>`).join('');
   else{const list=inGame?g.pl:rosterCache.map(r=>r.peer);
     $('#board').innerHTML=list.map(p=>`<div class="pl"><span class="dot" style="background:${CPAL[colOf(p)%8]}"></span><span>${esc(nameOf(p))}${p===myPeer?' (אתה)':''}</span>${inGame?`<span class="pips">${pips(g.sc[p]||0)}</span>`:''}</div>`).join('')}
+  {const nt=$('#net');if(!isHost&&inRoom){nt.style.display='block';const kind=hostConn&&hostConn.relay?'דרך ממסר':'חיבור ישיר';nt.textContent=kind+(rtt?' · '+Math.round(rtt)+'ms':'');nt.style.color=rtt>200?'#ff8b80':rtt>110?'#ffd36b':'#9dffb0'}else nt.style.display='none'}
   $('#rnd').textContent=inGame?`סט ${g.s} · סבב ${g.r} · ראשון ל־${ROUNDS} ניצחונות`:'';
   $('#mycards').innerHTML=me.cards.map(i=>CARDS[i]?`<span>${CARDS[i].n}</span>`:'').join('');
   if(lob&&g){const mode=g.mode;for(const b of $('#mode').children){b.classList.toggle('on',b.dataset.m===mode);b.disabled=!isHost}
@@ -831,8 +861,8 @@ function tag(f,name,isMe){const el=f.tag;if(replay){el.style.display='none';retu
   const rl=isMe?f.reloadT>0:f.reloading;const key=rl?'r'+(isMe?Math.floor((1-f.reloadT/f.st.reload)*10):''):f.ammo+'/'+f.st.ammo;
   if(key!==f.amKey){f.amKey=key;el.querySelector('.am').innerHTML=rl?`<div class="rl" style="width:${isMe?(1-f.reloadT/f.st.reload)*64:64}px"></div>`:
     f.ammo<=0?'<span style="color:#ff8b80">ריק</span>':Array.from({length:Math.min(f.st.ammo,15)},(_,i)=>`<b class="${i<f.ammo?'':'e'}"></b>`).join('')}}
-function upRemote(k,r,dt){const pr=r.pres,f=r.f;const tp=va(pr.p);
-  if(f.pos.distanceTo(tp)>5)f.pos.copy(tp);else f.pos.lerp(tp,1-Math.exp(-dt*18));
+function upRemote(k,r,dt){const pr=r.pres,f=r.f;const tp=va(pr.p);const age=clamp((performance.now()-(r.upd||0))/1000,0,.25);tp.addScaledVector(va(pr.v).setY(0),age);
+  if(f.pos.distanceTo(tp)>6)f.pos.copy(tp);else f.pos.lerp(tp,1-Math.exp(-dt*12));
   f.vel.copy(va(pr.v));const a=va(pr.a);if(a.lengthSq()>.01)f.aim.copy(a.normalize());
   const h=clamp(num(pr.hp,100),0,2000);if(h<f.hp)f.flash=.15;f.hp=h;f.st.maxHp=clamp(num(pr.mh,100),1,2000);
   f.crouch=!!pr.cr;f.blockT=pr.bl?1:0;f.onGround=Math.abs(f.vel.y)<.5;f.flash-=dt;f.ammo=clamp(num(pr.am,0)|0,0,40);f.st.ammo=clamp(num(pr.ma,3)|0,0,40);f.reloading=!!pr.rl;
