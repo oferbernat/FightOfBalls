@@ -137,7 +137,7 @@ body.rp #mycards,body.rp #hud{visibility:hidden}
   <p class="note" id="status"></p>
   <div class="aud"><label>מוזיקה <input type="range" min="0" max="2" step=".05" data-a="mv"></label><label>אפקטים <input type="range" min="0" max="2" step=".05" data-a="sv"></label><button class="sm" data-a="mOn">מוזיקה: פועלת</button></div><button class="sm" id="cancel" style="display:none">ביטול</button>
   <div class="ctl">
-    <div><b>מחשב</b>WASD או חיצים – תזוזה<br>עכבר – כיוון, לחיצה – ירי<br>R – טעינה · רווח – קפיצה<br>קליק ימני – חסימה<br>Shift (החזקה) – כריעה · C – כריעה קבועה<br>בכריעה התגית שלך מוסתרת מהיריבים</div>
+    <div><b>מחשב</b>WASD או חיצים – תזוזה<br>עכבר – כיוון, לחיצה – ירי<br>R – טעינה · רווח – קפיצה<br>קליק ימני – חסימה<br>Shift (החזקה) – כריעה · C – כריעה קבועה<br>בכריעה מאחורי קיר, היריבים לא רואים את התגית וההילות שלך</div>
     <div><b>טלפון (עדיף לרוחב)</b>צד שמאל – ג׳ויסטיק תזוזה<br>צד ימין – ג׳ויסטיק כיוון שגם יורה<br>כפתורי טעינה, קפיצה, חסימה וכריעה בצד ימין<br>כפתור ירי (יש בשני הצדדים): מחזיקים ומחליקים כדי לכוון תוך כדי ירי</div>
     <div><b>שלט (גם בטלפון)</b>סטיק שמאל – תזוזה · סטיק ימין – מבט<br>RT – ירי · A – קפיצה · X – טעינה<br>LB / LT – חסימה · B – כריעה<br>בבחירת קלף: חיצים ו־A · Start – התחלת משחק</div>
   </div>
@@ -946,7 +946,7 @@ $('#cards').addEventListener('click',e=>{const b=e.target.closest('.card');if(b)
 
 // ---------- visuals ----------
 function visF(f){if(f===me)f.saw.visible=!!me.st.saw;if(f.saw.visible)f.saw.rotation.z+=.15;f.g.position.copy(f.pos);f.g.rotation.y=Math.atan2(f.aim.x,f.aim.z);f.gun.rotation.x=-Math.asin(clamp(f.aim.y,-1,1));
-  f.bodyMat.emissiveIntensity=f.flash>0?.7:0;f.shield.material.opacity=f.blockT>0?.35:0;
+  f.bodyMat.emissiveIntensity=f.flash>0?.7:0;f.shield.material.opacity=f.blockT>0&&!f.occl?.35:0;
   const sq=f.onGround?1:1+clamp(f.vel.y*.015,-.12,.12);f.cs=(f.cs||1)+((f.crouch?.62:1)-(f.cs||1))*.3;f.g.scale.set(2-sq,sq*f.cs,2-sq)}
 function tag(f,name,isMe){const el=f.tag;if(replay||(!isMe&&f.occl)){el.style.display='none';return}const v=f.pos.clone();v.y+=2.2;v.project(cam);if(!f.g.visible||!inRoom||v.z>1||(isMe&&fpsOn())){el.style.display='none';return}el.style.display='block';
   el.style.transform=`translate(${(v.x*.5+.5)*innerWidth-38}px,${(-v.y*.5+.5)*innerHeight-40}px)`;
@@ -960,11 +960,11 @@ function upRemote(k,r,dt){const pr=r.pres,f=r.f;const tp=va(pr.p);const age=clam
   if(f.pos.distanceTo(tp)>6)f.pos.copy(tp);else f.pos.lerp(tp,1-Math.exp(-dt*12));
   f.vel.copy(va(pr.v));const a=va(pr.a);if(a.lengthSq()>.01)f.aim.copy(a.normalize());
   const h=clamp(num(pr.hp,100),0,2000);if(h<f.hp)f.flash=.15;f.hp=h;f.st.maxHp=clamp(num(pr.mh,100),1,2000);
-  f.occl=!!pr.cr;
+  if(pr.cr){r.losT=(r.losT||0)-dt;if(r.losT<=0){r.losT=.12;f.occl=losBlocked(cam.position,f.pos.clone().add(V(0,hitY(f)+.3,0)))}}else{f.occl=false;r.losT=0}
   f.crouch=!!pr.cr;f.blockT=pr.bl?1:0;f.onGround=Math.abs(f.vel.y)<.5;f.flash-=dt;f.ammo=clamp(num(pr.am,0)|0,0,40);f.st.ammo=clamp(num(pr.ma,3)|0,0,40);f.reloading=!!pr.rl;
   let vis=!!g&&!pr.sp;if(vis&&g.ph!=='lobby')vis=g.pl.includes(k)&&pr.dead!==g.ep;else if(vis)vis=!pr.ld;
   if(f.alive&&!vis&&g&&(((g.ph==='fight'||g.ph==='roundEnd')&&pr.dead===g.ep)||(g.ph==='lobby'&&pr.ld))){const c=f.pos.clone();c.y+=.8;burst(c,f.color,34,11);snd('kill',{at:c});shake(.3)}
-  f.alive=vis;f.g.visible=vis;f.saw.visible=!!pr.sw}
+  f.alive=vis;f.g.visible=vis;f.saw.visible=!!pr.sw&&!f.occl}
 
 // ---------- instant replay ----------
 const REC=[],REV=[];let replay=null,replayEp=null,killT=0,replaying=false;const dummyPool=[],rbPool=[];
