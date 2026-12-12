@@ -460,14 +460,18 @@ const SFX={
   shootR:(D,t,p)=>SFX.shoot(D,t,p),
   hitmark:(D,t)=>{tone(D,t,{f:1550,type:'triangle',d:.05,v:.28});tone(D,t+.035,{f:2300,type:'triangle',d:.05,v:.2})},
   hurt:(D,t)=>{noise(D,t,{f:900,d:.18,v:.45});tone(D,t,{f:190,f2:85,type:'sawtooth',d:.2,v:.2,lp:900})},
-  block:(D,t)=>{const C=AU.ctx,dur=Math.max(.35,(me.st&&me.st.blockDur)||.38)+.25;
-    const mk=(type,f,v,det)=>{const o=C.createOscillator(),g=C.createGain(),lp=C.createBiquadFilter();o.type=type;o.frequency.setValueAtTime(f*.45,t);o.frequency.exponentialRampToValueAtTime(f,t+.12);o.detune.value=det||0;
-      lp.type='lowpass';lp.frequency.setValueAtTime(400,t);lp.frequency.exponentialRampToValueAtTime(2400,t+.1);lp.frequency.exponentialRampToValueAtTime(900,t+dur);
-      const lfo=C.createOscillator(),lg=C.createGain();lfo.frequency.value=7+Math.random()*3;lg.gain.value=f*.025;lfo.connect(lg);lg.connect(o.frequency);
-      o.connect(lp);lp.connect(g);g.connect(D);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.06);g.gain.setValueAtTime(v,t+dur-.15);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-      o.start(t);lfo.start(t);o.stop(t+dur+.05);lfo.stop(t+dur+.05)};
-    mk('sawtooth',92,.32);mk('sawtooth',138,.2,9);mk('square',184,.08,-7);
-    noise(D,t,{type:'bandpass',f:400,f2:3000,d:.14,v:.35,q:2});tone(D,t,{f:2600,f2:1200,type:'sine',d:.25,v:.06})},
+  block:(D,t)=>{const C=AU.ctx;
+    // "B": a short low punch
+    tone(D,t,{f:150,f2:55,type:'sine',d:.11,v:.65});noise(D,t,{f:500,f2:120,d:.05,v:.45});
+    // "J'": a buzzy voiced "zh" right after it
+    const t2=t+.055,dur=Math.max(.28,(me.st&&me.st.blockDur)||.38);
+    const o=C.createOscillator(),am=C.createOscillator(),amg=C.createGain(),vg=C.createGain(),bp=C.createBiquadFilter();
+    o.type='sawtooth';o.frequency.setValueAtTime(165,t2);o.frequency.linearRampToValueAtTime(130,t2+dur);
+    am.type='square';am.frequency.value=38;amg.gain.value=.35;am.connect(amg);amg.connect(vg.gain);
+    bp.type='bandpass';bp.frequency.value=1100;bp.Q.value=1.2;o.connect(bp);bp.connect(vg);vg.connect(D);
+    vg.gain.setValueAtTime(.0001,t2);vg.gain.exponentialRampToValueAtTime(.42,t2+.03);vg.gain.setValueAtTime(.42,t2+dur*.6);vg.gain.exponentialRampToValueAtTime(.0001,t2+dur);
+    o.start(t2);am.start(t2);o.stop(t2+dur+.05);am.stop(t2+dur+.05);
+    noise(D,t2,{type:'bandpass',f:3200,f2:2400,a:.02,d:dur,v:.3,q:2.5})},
   deflect:(D,t)=>{for(let i=0;i<7;i++){const dt=i===0?0:.012+Math.random()*.11;noise(D,t+dt,{type:'bandpass',f:2600+Math.random()*4200,d:.03+Math.random()*.08,v:i===0?.55:.22+Math.random()*.18,q:3+Math.random()*6})}
     for(const f of[1870,2950,4310,5620])tone(D,t,{f:f*(.97+Math.random()*.06),type:'sine',d:.18+Math.random()*.25,v:.07});noise(D,t,{f:1200,d:.05,v:.35})},
   stepR:(D,t,p)=>SFX.step(D,t,p),
