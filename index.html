@@ -1000,7 +1000,7 @@ function loop(now){requestAnimationFrame(loop);const raw=Math.min(1,Math.max(0,(
   if(inRoom)upVoid(dt);
   padCd-=dt;for(const p of pads){p.rg.position.y=p.y+.2+((performance.now()/600+p.x)%1)*.9;p.rg.material.opacity=1}
   if(inRoom&&me.alive&&me.g.visible&&padCd<=0)for(const p of pads){if(Math.hypot(me.pos.x-p.x,me.pos.z-p.z)<1.1&&Math.abs(me.pos.y-p.y)<.25&&me.vel.y<=.5){
-    me.vel.set(p.dx,p.pw,p.dz);me.launchT=2*p.pw/30+.15;launchDir=null;me.onGround=false;padCd=.4;snd('jump');burst(me.pos.clone().add(V(0,.2,0)),0x3fe0ff,10,5);break}}
+    {const hs=Math.hypot(me.vel.x,me.vel.z),k=hs>.5?Math.min(14,hs*1.4)/hs:0;me.vel.set(me.vel.x*k,p.pw,me.vel.z*k)}me.launchT=.35;launchDir=null;me.onGround=false;padCd=.4;snd('jump');burst(me.pos.clone().add(V(0,.2,0)),0x3fe0ff,10,5);break}}
   if(lobbyDeadT>0){lobbyDeadT-=dt;if(lobbyDeadT<=0){lobbyDeadT=0;if(inRoom&&g&&g.ph==='lobby'){spawnAt(SPAWNS[Math.random()*SPAWNS.length|0]);me.g.visible=true}}}
   const ovl=$('#pick').classList.contains('on')||$('#setend').classList.contains('on');if(ovl&&locked)try{document.exitPointerLock()}catch(e){}
   $('#view').style.display='none';
