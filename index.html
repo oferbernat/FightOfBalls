@@ -1222,7 +1222,7 @@ function upViewmodel(dt){const on=fpsOn();vm.visible=on;if(!on)return;vmKnife.vi
     else if(p<.5){vgMag.visible=false;vgNewMag.visible=true;const u=ease((p-.25)/.25);vgHandL.position.copy(lerpV(down,under,u))}
     else if(p<.8){vgNewMag.visible=true;const u=ease((p-.5)/.3);vgHandL.position.copy(lerpV(under,MAGHOME.clone().add(new THREE.Vector3(0,-.13,0)),u))}
     else{vgNewMag.visible=true;const u=ease((p-.8)/.2);vgHandL.position.copy(lerpV(MAGHOME.clone().add(new THREE.Vector3(0,-.13,0)),LHOME,u))}
-    if(vgNewMag.visible){const hp=vgHandL.position.clone();vgNewMag.position.set(hp.x,hp.y+.13,hp.z+.0)}
+    if(vgNewMag.visible){if(p>=.8)vgNewMag.position.copy(MAGHOME);else{const hp=vgHandL.position.clone();vgNewMag.position.set(hp.x,Math.min(hp.y+.13,MAGHOME.y),hp.z)}}
     vgHandL.rotation.set(-.3*tilt,0,0)}
   else{vmGun.rotation.set(recoil*.12,0,0);vmGun.position.set(0,0,-.1+recoil*.03);vgMag.visible=true;vgMag.position.copy(MAGHOME);vgNewMag.visible=false;vgHandL.position.copy(LHOME);vgHandL.rotation.set(0,0,0)}}
 // ---------- gamepad ----------
