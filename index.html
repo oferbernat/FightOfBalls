@@ -248,11 +248,11 @@ function buildMap(i){i=clamp(i|0,0,MAPS.length-1);if(i===curMap)return;curMap=i;
   scene.background=new THREE.Color(0x000000);scene.fog.color=new THREE.Color(0x05040a)}
 const starMat=new THREE.ShaderMaterial({uniforms:{t:{value:0},pr:{value:Math.min(devicePixelRatio,2)}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,
   vertexShader:'attribute float ph;attribute float sz;attribute vec3 sc;uniform float t;uniform float pr;varying vec3 vC;varying float vA;void main(){vC=sc;float sp=.6+fract(ph*7.13)*2.4;vA=.5+.5*sin(t*sp+ph*6.283);gl_PointSize=sz*pr;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:'varying vec3 vC;varying float vA;void main(){vec2 d=gl_PointCoord-.5;float r=dot(d,d)*4.;if(r>1.)discard;gl_FragColor=vec4(vC*(1.-r)*(.15+.85*vA*vA),1.);}'});
+  fragmentShader:'varying vec3 vC;varying float vA;void main(){vec2 d=gl_PointCoord-.5;float r=dot(d,d)*4.;if(r>1.)discard;gl_FragColor=vec4(vC*(1.-r*.7)*(.3+.7*vA*vA)*1.25,1.);}'});
 const starField=new THREE.Points(new THREE.BufferGeometry(),starMat);
-{const N=3200,pos=new Float32Array(N*3),col=new Float32Array(N*3),ph=new Float32Array(N),sz=new Float32Array(N);
+{const N=7000,pos=new Float32Array(N*3),col=new Float32Array(N*3),ph=new Float32Array(N),sz=new Float32Array(N);
   for(let k=0;k<N;k++){const u=Math.random()*2-1,a=Math.random()*Math.PI*2,q=Math.sqrt(1-u*u),r=160;pos[k*3]=Math.cos(a)*q*r;pos[k*3+1]=u*r;pos[k*3+2]=Math.sin(a)*q*r;
-    const w=.18+Math.pow(Math.random(),3)*.5,t=Math.random();col[k*3]=w*(t<.15?.8:1);col[k*3+1]=w*(t<.15?.88:t>.9?.85:1);col[k*3+2]=w*(t>.9?.72:1);ph[k]=Math.random();sz[k]=1+Math.pow(Math.random(),4)*1.6}
+    const w=.6+Math.random()*.4;col[k*3]=col[k*3+1]=col[k*3+2]=w;ph[k]=Math.random();sz[k]=1.1+Math.pow(Math.random(),3)*1.1}
   const gm=starField.geometry;gm.setAttribute('position',new THREE.BufferAttribute(pos,3));gm.setAttribute('sc',new THREE.BufferAttribute(col,3));gm.setAttribute('ph',new THREE.BufferAttribute(ph,1));gm.setAttribute('sz',new THREE.BufferAttribute(sz,1));
   starField.frustumCulled=false;starField.renderOrder=-1;scene.add(starField)}
 buildMap(0);
