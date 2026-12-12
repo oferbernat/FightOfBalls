@@ -135,7 +135,7 @@ body.rp #mycards,body.rp #hud{visibility:hidden}
   <div class="or">או</div>
   <div class="fld"><input id="jcode" maxlength="5" placeholder="קוד" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="go alt" id="join">הצטרף</button></div>
   <p class="note" id="status"></p>
-  <div class="aud"><label>מוזיקה <input type="range" min="0" max="1" step=".05" data-a="mv"></label><label>אפקטים <input type="range" min="0" max="1" step=".05" data-a="sv"></label><button class="sm" data-a="mOn">מוזיקה: פועלת</button></div><button class="sm" id="cancel" style="display:none">ביטול</button>
+  <div class="aud"><label>מוזיקה <input type="range" min="0" max="2" step=".05" data-a="mv"></label><label>אפקטים <input type="range" min="0" max="2" step=".05" data-a="sv"></label><button class="sm" data-a="mOn">מוזיקה: פועלת</button></div><button class="sm" id="cancel" style="display:none">ביטול</button>
   <div class="ctl">
     <div><b>מחשב</b>WASD או חיצים – תזוזה<br>עכבר – כיוון, לחיצה – ירי<br>R – טעינה · רווח – קפיצה<br>קליק ימני – חסימה<br>Shift (החזקה) – כריעה · C – כריעה קבועה</div>
     <div><b>טלפון (עדיף לרוחב)</b>צד שמאל – ג׳ויסטיק תזוזה<br>צד ימין – ג׳ויסטיק כיוון שגם יורה<br>כפתורי טעינה, קפיצה, חסימה וכריעה בצד ימין<br>כפתור ירי (יש בשני הצדדים): מחזיקים ומחליקים כדי לכוון תוך כדי ירי</div>
@@ -153,7 +153,7 @@ body.rp #mycards,body.rp #hud{visibility:hidden}
   <button class="go" id="lstart" disabled>התחל משחק</button>
   <p class="note" id="lwait"></p>
   <p class="note">בינתיים אפשר להתאמן בזירה. מי שנפסל בלובי חוזר אחרי שנייה וחצי.</p>
-  <div class="aud"><label>מוזיקה <input type="range" min="0" max="1" step=".05" data-a="mv"></label><label>אפקטים <input type="range" min="0" max="1" step=".05" data-a="sv"></label><button class="sm" data-a="mOn">מוזיקה: פועלת</button></div>
+  <div class="aud"><label>מוזיקה <input type="range" min="0" max="2" step=".05" data-a="mv"></label><label>אפקטים <input type="range" min="0" max="2" step=".05" data-a="sv"></label><button class="sm" data-a="mOn">מוזיקה: פועלת</button></div>
   <button class="sm" id="lleave">עזוב חדר</button>
 </div>
 
@@ -387,13 +387,13 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a
 
 // ---------- sound ----------
 // ---------- audio: synthesized effects + generative background music ----------
-const AU={ctx:null,out:null,sfx:null,mus:null,noise:null,mv:.5,sv:.8,mOn:true,last:{},track:0,step:0,next:0,trackT:0,timer:0};
-try{const a=JSON.parse(localStorage.getItem('r3d-audio')||'{}');if(typeof a.mv==='number')AU.mv=a.mv;if(typeof a.sv==='number')AU.sv=a.sv;if(typeof a.mOn==='boolean')AU.mOn=a.mOn}catch(e){}
-const saveAudio=()=>{try{localStorage.setItem('r3d-audio',JSON.stringify({mv:AU.mv,sv:AU.sv,mOn:AU.mOn}))}catch(e){}};
-const musVol=()=>AU.mOn?AU.mv*.32:0;
+const AU={ctx:null,out:null,sfx:null,mus:null,noise:null,mv:1,sv:1.2,mOn:true,last:{},track:0,step:0,next:0,trackT:0,timer:0};
+try{const a=JSON.parse(localStorage.getItem('r3d-audio2')||'{}');if(typeof a.mv==='number')AU.mv=a.mv;if(typeof a.sv==='number')AU.sv=a.sv;if(typeof a.mOn==='boolean')AU.mOn=a.mOn}catch(e){}
+const saveAudio=()=>{try{localStorage.setItem('r3d-audio2',JSON.stringify({mv:AU.mv,sv:AU.sv,mOn:AU.mOn}))}catch(e){}};
+const musVol=()=>AU.mOn?AU.mv*.55:0;
 function wakeAudio(){if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume().catch(()=>{});return}
-  try{const C=new(window.AudioContext||window.webkitAudioContext)();AU.ctx=C;const comp=C.createDynamicsCompressor();comp.threshold.value=-14;comp.connect(C.destination);
-    AU.out=C.createGain();AU.out.connect(comp);AU.sfx=C.createGain();AU.sfx.gain.value=AU.sv;AU.sfx.connect(AU.out);AU.mus=C.createGain();AU.mus.gain.value=musVol();AU.mus.connect(AU.out);
+  try{const C=new(window.AudioContext||window.webkitAudioContext)();AU.ctx=C;const comp=C.createDynamicsCompressor();comp.threshold.value=-10;comp.ratio.value=6;comp.connect(C.destination);
+    AU.out=C.createGain();AU.out.gain.value=1.5;AU.out.connect(comp);AU.sfx=C.createGain();AU.sfx.gain.value=AU.sv;AU.sfx.connect(AU.out);AU.mus=C.createGain();AU.mus.gain.value=musVol();AU.mus.connect(AU.out);
     const nb=C.createBuffer(1,C.sampleRate,C.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AU.noise=nb;startMusic()}catch(e){AU.ctx=null}}
 function env(g,t,a,v,d){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,v),t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}
 function tone(dest,t,o){const C=AU.ctx,os=C.createOscillator(),g=C.createGain();os.type=o.type||'sine';os.frequency.setValueAtTime(o.f,t);
@@ -409,8 +409,18 @@ const SFX={
   shootR:(D,t,p)=>SFX.shoot(D,t,p),
   hitmark:(D,t)=>{tone(D,t,{f:1550,type:'triangle',d:.05,v:.28});tone(D,t+.035,{f:2300,type:'triangle',d:.05,v:.2})},
   hurt:(D,t)=>{noise(D,t,{f:900,d:.18,v:.45});tone(D,t,{f:190,f2:85,type:'sawtooth',d:.2,v:.2,lp:900})},
-  block:(D,t)=>{tone(D,t,{f:650,f2:1400,type:'triangle',d:.2,v:.25});tone(D,t,{f:1050,type:'sine',d:.35,v:.1,det:12})},
-  deflect:(D,t)=>{tone(D,t,{f:2100,f2:850,type:'square',d:.1,v:.16,lp:3200});noise(D,t,{type:'bandpass',f:3000,d:.05,v:.2})},
+  block:(D,t)=>{const C=AU.ctx,dur=Math.max(.35,(me.st&&me.st.blockDur)||.38)+.25;
+    const mk=(type,f,v,det)=>{const o=C.createOscillator(),g=C.createGain(),lp=C.createBiquadFilter();o.type=type;o.frequency.setValueAtTime(f*.45,t);o.frequency.exponentialRampToValueAtTime(f,t+.12);o.detune.value=det||0;
+      lp.type='lowpass';lp.frequency.setValueAtTime(400,t);lp.frequency.exponentialRampToValueAtTime(2400,t+.1);lp.frequency.exponentialRampToValueAtTime(900,t+dur);
+      const lfo=C.createOscillator(),lg=C.createGain();lfo.frequency.value=7+Math.random()*3;lg.gain.value=f*.025;lfo.connect(lg);lg.connect(o.frequency);
+      o.connect(lp);lp.connect(g);g.connect(D);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.06);g.gain.setValueAtTime(v,t+dur-.15);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+      o.start(t);lfo.start(t);o.stop(t+dur+.05);lfo.stop(t+dur+.05)};
+    mk('sawtooth',92,.32);mk('sawtooth',138,.2,9);mk('square',184,.08,-7);
+    noise(D,t,{type:'bandpass',f:400,f2:3000,d:.14,v:.35,q:2});tone(D,t,{f:2600,f2:1200,type:'sine',d:.25,v:.06})},
+  deflect:(D,t)=>{for(let i=0;i<7;i++){const dt=i===0?0:.012+Math.random()*.11;noise(D,t+dt,{type:'bandpass',f:2600+Math.random()*4200,d:.03+Math.random()*.08,v:i===0?.55:.22+Math.random()*.18,q:3+Math.random()*6})}
+    for(const f of[1870,2950,4310,5620])tone(D,t,{f:f*(.97+Math.random()*.06),type:'sine',d:.18+Math.random()*.25,v:.07});noise(D,t,{f:1200,d:.05,v:.35})},
+  stepR:(D,t,p)=>SFX.step(D,t,p),
+  step:(D,t,p)=>{noise(D,t,{f:p?260:340,f2:120,d:.07,v:.32,q:1.2});noise(D,t,{type:'bandpass',f:p?1800:2300,d:.025,v:.06})},
   jump:(D,t)=>tone(D,t,{f:280,f2:640,type:'sine',d:.12,v:.18}),
   jump2:(D,t)=>{tone(D,t,{f:460,f2:960,type:'triangle',d:.12,v:.16});noise(D,t,{type:'bandpass',f:1500,d:.08,v:.1})},
   land:(D,t)=>noise(D,t,{f:420,d:.09,v:.35}),
@@ -1055,7 +1065,7 @@ function padActions(pad,dt){
     if(pad.press(0)){jumpReq=false;choose(pickSel)}return}
   if($('#setend').classList.contains('on')){if(pad.press(0)){jumpReq=false;$('#vy').click()}return}
   if($('#lobby').classList.contains('on')&&pad.press(9))$('#lstart').click()}
-let lastCount=0;
+let lastCount=0,stepT=0,stepAlt=false;
 let last=performance.now(),sendT=0;const hint=$('#hint');
 function loop(now){requestAnimationFrame(loop);const raw=Math.min(1,Math.max(0,(now-last)/1000)),dt=Math.min(.033,raw);last=now;
   const pad=pollPad();if(gp)padActions(pad,dt);
@@ -1085,6 +1095,8 @@ function loop(now){requestAnimationFrame(loop);const raw=Math.min(1,Math.max(0,(
     if(blockReq&&!frozen&&me.blockCd<=0&&stunT<=0)doBlock()}
   jumpReq=blockReq=reloadReq=false;
   if(inRoom)upEffects(dt);
+  if(inRoom&&!replay){const hs=Math.hypot(me.vel.x,me.vel.z);if(me.alive&&me.g.visible&&me.onGround&&hs>2.5){stepT-=dt*hs/9;if(stepT<=0){stepT=.36;stepAlt=!stepAlt;snd('step',{v:me.crouch?.35:.9,p:stepAlt})}}else stepT=Math.min(stepT,.08);
+    for(const r of rem.values()){const f=r.f;const h=Math.hypot(f.vel.x,f.vel.z);if(f.alive&&f.onGround&&h>2.5){r.stepT=(r.stepT||0)-dt*h/9;if(r.stepT<=0){r.stepT=.36;snd('stepR',{at:f.pos,v:f.crouch?.25:.75,p:Math.random()<.5})}}}}
   if(inRoom)upVoid(dt);
   padCd-=dt;for(const p of pads){p.rg.position.y=p.y+.2+((performance.now()/600+p.x)%1)*.9;p.rg.material.opacity=1}
   if(inRoom&&me.alive&&me.g.visible&&padCd<=0)for(const p of pads){if(Math.hypot(me.pos.x-p.x,me.pos.z-p.z)<1.1&&Math.abs(me.pos.y-p.y)<.25&&me.vel.y<=.5){
