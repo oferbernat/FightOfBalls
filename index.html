@@ -115,7 +115,7 @@ body.rp #mycards,body.rp #hud{visibility:hidden}
 <div id="hud"><div id="board"></div><div id="rnd"></div><div id="hbtn"><button id="view">גוף ראשון (V)</button><button id="quit">עזוב</button></div></div>
 <div id="cross"></div><svg id="ammoRing" viewBox="-48 -48 96 96"></svg><div id="fhud"><div class="bar"><i></i><span></span></div><div class="am"></div><div id="abil"><div class="ic"><div class="cd"></div><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z" fill="#7ff3ff" opacity=".9"/><path d="M12 5.2l5 1.9v4c0 3.4-2.1 6.4-5 7.7z" fill="#0b0f19" opacity=".35"/></svg><div class="num"></div></div><div class="key"></div></div></div><div id="lockmsg">לחץ על המסך כדי לכוון עם העכבר · Esc לשחרור</div>
 <div id="mycards"></div>
-<div id="replay"><div class="bar t"><span class="rec"></span>שידור חוזר<span id="rslow">הילוך איטי</span></div><div class="bar b"><span id="rwait"></span><button id="rskip">דלג</button></div></div>
+<div id="replay"><div class="bar t"><span class="rec"></span>שידור חוזר<span id="rslow">הילוך איטי</span></div><div class="bar b"><span id="rwait"></span><button id="rskip">דלג (רווח)</button></div></div>
 <div id="big"></div><div id="toast"></div><div id="hint"></div>
 
 <div id="touch">
@@ -360,7 +360,7 @@ const keys={};let jumpReq=false,blockReq=false,reloadReq=false,mouseDown=false,t
 const mouse=new THREE.Vector2(.5,0);
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=true;
   if(e.code==='Space'){jumpReq=true;e.preventDefault()}
-  if(e.code==='KeyC'&&!e.repeat)crouchTog=!crouchTog;if(e.code==='KeyR')reloadReq=true;
+  if(replay&&(e.code==='Space'||e.code==='Enter'||e.code==='Escape')){skipReplay();e.preventDefault();return}if(e.code==='KeyC'&&!e.repeat)crouchTog=!crouchTog;if(e.code==='KeyR')reloadReq=true;
   if(/Digit[123]/.test(e.code))choose(+e.code.slice(5)-1)});
 addEventListener('keyup',e=>{keys[e.code]=false});
 canvas.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')mouse.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1)});
@@ -417,7 +417,7 @@ function drive(f,dt,mx,mz,jump){const sp=f.st.speed,acc=(f.onGround?70:32)*dt*(f
 let peer=null,hostConn=null,conns=new Map(),inbox=new Map(),world={},inRoom=false,isHost=false,myPeer=null,hostId=null,code='',nick='',jt=0,myTeam=null;
 const rem=new Map();
 let g=null,myG=null,lastEp=null,lastPh=null,myDead=null,pickedEp=null,votedEp=null,offer=[],offerEp=null,rosterCache=[],lobbyMode='ffa';
-const PH=['lobby','countdown','fight','roundEnd','pick','setEnd'],MODES=['duel','teams','ffa'];
+const PH=['lobby','countdown','fight','roundEnd','replay','pick','setEnd'],MODES=['duel','teams','ffa'];
 const newG=()=>({sp:{},map:0,ph:'lobby',mode:'ffa',r:0,s:0,ep:'',tl:0,pl:[],tm:{},sc:{},tot:{},lo:[],win:null});
 const idOk=x=>typeof x==='string'&&x.length>0&&x.length<80;
 function cleanMap(m,isNum){const o={};if(m&&typeof m==='object')for(const k of Object.keys(m).slice(0,16))if(idOk(k))o[k]=isNum?clamp(num(m[k],0)|0,0,999):(m[k]==='B'?'B':'A');return o}
@@ -681,7 +681,7 @@ function handleEvent(m){if(!idOk(m.o)||m.o===myPeer||!m.d||typeof m.d!=='object'
     const pz=clamp(num(m.d.pz,0),0,2000);if(pz>0&&me.alive)poisons.push({dps:pz/3,t:3,from:m.o});slowT=Math.max(slowT,clamp(num(m.d.sl,0),0,8));stunT=Math.max(stunT,clamp(num(m.d.st,0),0,1.5))}
   else if(m.t==='x'){ring(va(m.d.p),clamp(num(m.d.R,2),.5,8),clamp(num(m.d.c,0xffffff)|0,0,0xffffff),false)}
   else if(m.t==='h'){if(m.d.s===myPeer&&me.st.lifesteal&&me.alive)me.hp=Math.min(me.st.maxHp,me.hp+clamp(num(m.d.d,0),0,500)*me.st.lifesteal)}}
-function myPres(){return{cr:me.crouch?1:0,sw:me.st.saw?1:0,ld:lobbyDeadT>0?1:0,nm:nick,jt,tm:myTeam,sp:spectating()?1:0,p:[r2(me.pos.x),r2(me.pos.y),r2(me.pos.z)],v:[r2(me.vel.x),r2(me.vel.y),r2(me.vel.z)],a:[r2(me.aim.x),r2(me.aim.y),r2(me.aim.z)],
+function myPres(){return{rs:skipEp,cr:me.crouch?1:0,sw:me.st.saw?1:0,ld:lobbyDeadT>0?1:0,nm:nick,jt,tm:myTeam,sp:spectating()?1:0,p:[r2(me.pos.x),r2(me.pos.y),r2(me.pos.z)],v:[r2(me.vel.x),r2(me.vel.y),r2(me.vel.z)],a:[r2(me.aim.x),r2(me.aim.y),r2(me.aim.z)],
   hp:Math.max(0,Math.round(me.hp)),mh:me.st.maxHp,am:me.ammo,ma:me.st.ammo,rl:me.reloadT>0?1:0,bl:me.blockT>0?1:0,dead:myDead,pick:pickedEp,vote:votedEp}}
 function sendState(){if(!inRoom||!myPeer)return;
   if(isHost){const all={[myPeer]:myPres()};for(const[k,v]of inbox)all[k]=v.pres;const m={t:'w',all,g:myG};sendAll(m)}
@@ -690,7 +690,8 @@ function resetStats(){me.st={...BASE};me.cards=[];me.hp=me.st.maxHp;me.ammo=me.s
 function spawnAt(s){me.launchT=0;launchDir=null;crouchTog=false;me.pos.set(s[0],0,s[1]);for(const b of boxes)if(ov(me.pos,b))me.pos.y=b.max.y;poisons=[];slowT=stunT=0;me.vel.set(0,0,0);me.aim.set(-Math.sign(s[0])||0,0,-Math.sign(s[1])||0);if(me.aim.lengthSq()<.1)me.aim.set(1,0,0);me.aim.normalize();
   me.hp=me.st.maxHp;me.ammo=me.st.ammo;me.reloadT=me.fireT=me.blockT=me.blockCd=0;me.alive=true;yaw=Math.atan2(me.aim.x,me.aim.z);pitch=0}
 $('#lleave').onclick=leaveRoom;
-$('#rskip').onclick=()=>stopReplay();
+let skipEp=null;function skipReplay(){if(g)skipEp=g.ep;stopReplay();toast('דילגת. אפשר להסתובב בזירה עד הסבב הבא')}
+$('#rskip').onclick=()=>skipReplay();
 $('#lmin').onclick=e=>{const l=$('#lobby');l.classList.toggle('min');e.target.textContent=l.classList.contains('min')?'הצג':'הסתר'};
 if(innerHeight<500){$('#lobby').classList.add('min');$('#lmin').textContent='הצג'}$('#quit').onclick=leaveRoom;
 $('#copy').onclick=e=>{const b=e.target;const done=t=>{b.textContent=t;setTimeout(()=>b.textContent='העתק',1500)};
@@ -702,7 +703,7 @@ $('#vy').onclick=()=>{if(g&&g.ph==='setEnd')votedEp=g.ep+'y'};
 $('#vn').onclick=()=>leaveRoom();
 
 // ---------- host logic ----------
-function presOf(p){if(p===myPeer)return{dead:myDead,pick:pickedEp,vote:votedEp,tm:myTeam};const r=rem.get(p);return r?r.pres:null}
+function presOf(p){if(p===myPeer)return{rs:skipEp,dead:myDead,pick:pickedEp,vote:votedEp,tm:myTeam};const r=rem.get(p);return r?r.pres:null}
 function teamsFromPres(pl){const t={};for(const p of pl){const pr=presOf(p);t[p]=pr&&pr.tm==='B'?'B':'A'}return t}
 function canStart(mode,pl,tm){if(mode==='duel')return pl.length===2?{ok:true}:{ok:false,why:pl.length<2?'צריך עוד שחקן אחד':'ב־1 נגד 1 צריך בדיוק 2 שחקנים בחדר'};
   if(mode==='teams'){const a=pl.filter(p=>tm[p]==='A').length,b=pl.length-a;return a&&b?{ok:true}:{ok:false,why:'צריך לפחות שחקן אחד בכל קבוצה'}}
@@ -721,8 +722,10 @@ function hostTick(dt){const G=myG;const present=new Set(rosterCache.map(r=>r.pee
     if(G.mode==='teams'){const ts=[...new Set(alive.map(p=>G.tm[p]))];if(ts.length<=1){over=true;win=ts[0]||null}}
     else if(alive.length<=1){over=true;win=alive[0]||null}
     if(over){G.ph='roundEnd';G.tl=1.8;G.win=win;if(win){G.sc[win]=(G.sc[win]||0)+1;G.tot[win]=(G.tot[win]||0)+1}}}
-  else if(G.ph==='roundEnd'&&G.tl<=0){if(G.win&&(G.sc[G.win]||0)>=ROUNDS){G.ph='setEnd';G.tl=45}
-    else{G.ph='pick';G.tl=25;G.lo=G.mode==='teams'?G.pl.filter(p=>G.tm[p]!==G.win):G.pl.filter(p=>p!==G.win)}}
+  else if(G.ph==='roundEnd'&&G.tl<=0){G.ph='replay';G.tl=9}
+  else if(G.ph==='replay'){const all=G.pl.every(p=>{const pr=presOf(p);return!pr||pr.rs===G.ep});
+    if(all||G.tl<=0){if(G.win&&(G.sc[G.win]||0)>=ROUNDS){G.ph='setEnd';G.tl=45}
+      else{G.ph='pick';G.tl=25;G.lo=G.mode==='teams'?G.pl.filter(p=>G.tm[p]!==G.win):G.pl.filter(p=>p!==G.win)}}}
   else if(G.ph==='pick'){const done=G.lo.every(p=>{const pr=presOf(p);return!pr||pr.pick===G.ep});if(done||G.tl<=0)hostStartRound()}
   else if(G.ph==='setEnd'){const yes=G.pl.filter(p=>{const pr=presOf(p);return pr&&pr.vote===G.ep+'y'});
     const all=G.pl.every(p=>{const pr=presOf(p);return!pr||pr.vote===G.ep+'y'});
@@ -755,7 +758,7 @@ function onPhase(){if(!g)return;if(g.map!==curMap){buildMap(g.map);clearBullets(
     if(playing()){const TS=TEAM_SPAWNS.A.concat(TEAM_SPAWNS.B);const si=g.sp[myPeer];let s;if(si!==undefined)s=teamsMode()?TS[si]:SPAWNS[si];else s=SPAWNS[Math.max(0,g.pl.indexOf(myPeer))%SPAWNS.length];
       spawnAt(s);me.g.visible=true}else{me.g.visible=false;me.alive=false}
     showBig(`סבב ${g.r} · ${MAPS[g.map].n}`,1.4)}
-  if(g.ph!==lastPh){const prev=lastPh;lastPh=g.ph;if(g.ph==='roundEnd')killT=performance.now();if(replay&&g.ph!=='pick')stopReplay();
+  if(g.ph!==lastPh){const prev=lastPh;lastPh=g.ph;if(g.ph==='roundEnd')killT=performance.now();if(replay&&g.ph!=='pick'&&g.ph!=='replay')stopReplay();
     if(g.ph==='fight')showBig('קדימה!',.6);
     if(g.ph==='roundEnd'){showBig(g.win?winText(g.win)+' בסבב!':'תיקו! כולם נפסלו',1.7);if(g.win&&(g.win===myPeer||g.win===g.tm[myPeer]))snd('win')}
     if(g.ph==='lobby'){myDead=null;if(!me.alive||!me.g.visible){spawnAt(SPAWNS[Math.random()*SPAWNS.length|0]);me.g.visible=true}if(prev&&prev!=='lobby')resetStats()}
@@ -911,6 +914,7 @@ function pollPad(){gp=null;let pads=[];try{pads=navigator.getGamepads?navigator.
   return{b,press:i=>now[i]&&!prev[i],ax:i=>{const v=gp&&gp.axes[i]||0;return Math.abs(v)<.15?0:(v-Math.sign(v)*.15)/.85}}}
 function padActions(pad,dt){
   if(pad.press(0))jumpReq=true;if(pad.press(2))reloadReq=true;if(pad.press(4)||pad.press(6))blockReq=true;if(pad.press(1))crouchTog=!crouchTog;
+  if(replay&&!$('#pick').classList.contains('on')&&(pad.press(0)||pad.press(9))){jumpReq=false;skipReplay();return}
   if($('#pick').classList.contains('on')){const n=offer.length;let mv=0;if(pad.press(14))mv=-1;if(pad.press(15))mv=1;
     const x=pad.ax(0);stickNav-=dt;if(Math.abs(x)>.6&&stickNav<=0){mv=x>0?1:-1;stickNav=.3}if(Math.abs(x)<.3)stickNav=0;
     if(mv&&n){pickSel=(pickSel+mv+n)%n}
@@ -959,10 +963,12 @@ function loop(now){requestAnimationFrame(loop);const raw=Math.min(1,Math.max(0,(
       if(fh.dataset.k!==k){fh.dataset.k=k;fh.querySelector('.am').innerHTML=me.reloadT>0?`<div class="rl" style="width:${(1-me.reloadT/me.st.reload)*120}px"></div>`:me.ammo<=0?'<span style="color:#ff8b80;font-size:12px">ריק – R</span>':Array.from({length:Math.min(me.st.ammo,20)},(_,i)=>`<b class="${i<me.ammo?'':'e'}"></b>`).join('')}}}$('#cross').style.display=fpsOn()?'block':'none';
   $('#lockmsg').style.display=fpsOn()&&!touchMode&&!gp&&!locked&&!ovl?'block':'none';$('#bFire').style.display=$('#bFireL').style.display=touchMode&&!gp?'block':'none';
   if(inRoom&&g&&(g.ph==='fight'||g.ph==='roundEnd')&&!replay)recFrame(performance.now());
-  if(inRoom&&g&&g.ph==='pick'&&!replay&&replayEp!==g.ep&&g.win&&!(g.lo.includes(myPeer)&&pickedEp!==g.ep)){replayEp=g.ep;startReplay()}
-  if(replay&&!(inRoom&&g&&g.ph==='pick'))stopReplay();
+  const rph=inRoom&&g&&(g.ph==='replay'||g.ph==='pick');
+  if(rph&&!replay&&replayEp!==g.ep&&skipEp!==g.ep){replayEp=g.ep;startReplay()}
+  if(replay&&!rph)stopReplay();
   const fxSp=replay?upReplay(raw):1;
-  if(replay){const left=g.lo.filter(p=>{const pr=presOf(p);return pr&&pr.pick!==g.ep}).map(nameOf);$('#rwait').textContent=left.length?'מחכים ש'+left.join(', ')+' יבחרו קלף…':''}
+  if(replay){if(g.ph==='replay'){const sk=g.pl.filter(p=>{const pr=presOf(p);return pr&&pr.rs===g.ep}).length;$('#rwait').textContent=`ממשיכים בעוד ${Math.ceil(g.tl)} שנ׳ או כשכולם ידלגו (${sk}/${g.pl.length} דילגו)`}
+    else{const left=g.lo.filter(p=>{const pr=presOf(p);return pr&&pr.pick!==g.ep}).map(nameOf);$('#rwait').textContent=left.length?'מחכים ש'+left.join(', ')+' יבחרו קלף…':''}}
   upBullets(dt);upFx(dt*fxSp);
   if(me.g.visible)visF(me);for(const r of rem.values())if(r.f.g.visible)visF(r.f);
   upCam(dt);tag(me,nick+' (אתה)',true);for(const r of rem.values())tag(r.f,r.nm,false);
