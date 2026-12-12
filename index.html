@@ -137,7 +137,7 @@ body.rp #mycards,body.rp #hud{visibility:hidden}
   <p class="note" id="status"></p>
   <div class="aud"><label>מוזיקה <input type="range" min="0" max="2" step=".05" data-a="mv"></label><label>אפקטים <input type="range" min="0" max="2" step=".05" data-a="sv"></label><button class="sm" data-a="mOn">מוזיקה: פועלת</button></div><button class="sm" id="cancel" style="display:none">ביטול</button>
   <div class="ctl">
-    <div><b>מחשב</b>WASD או חיצים – תזוזה<br>עכבר – כיוון, לחיצה – ירי<br>R – טעינה · רווח – קפיצה<br>קליק ימני – חסימה<br>Shift (החזקה) – כריעה · C – כריעה קבועה</div>
+    <div><b>מחשב</b>WASD או חיצים – תזוזה<br>עכבר – כיוון, לחיצה – ירי<br>R – טעינה · רווח – קפיצה<br>קליק ימני – חסימה<br>Shift (החזקה) – כריעה · C – כריעה קבועה<br>בכריעה התגית שלך מוסתרת מהיריבים</div>
     <div><b>טלפון (עדיף לרוחב)</b>צד שמאל – ג׳ויסטיק תזוזה<br>צד ימין – ג׳ויסטיק כיוון שגם יורה<br>כפתורי טעינה, קפיצה, חסימה וכריעה בצד ימין<br>כפתור ירי (יש בשני הצדדים): מחזיקים ומחליקים כדי לכוון תוך כדי ירי</div>
     <div><b>שלט (גם בטלפון)</b>סטיק שמאל – תזוזה · סטיק ימין – מבט<br>RT – ירי · A – קפיצה · X – טעינה<br>LB / LT – חסימה · B – כריעה<br>בבחירת קלף: חיצים ו־A · Start – התחלת משחק</div>
   </div>
@@ -299,7 +299,7 @@ const TEAM_SPAWNS={A:[[-15,0],[-14,-13.5],[-15,12],[-17,6]],B:[[15,0],[14,13.5],
 const PAL=[0xff8a2b,0x3aa0ff,0x4cc06a,0xe0508a,0xf2d03b,0x9a6bff,0x2fd3c8,0xff5a4a];
 const CPAL=PAL.map(c=>'#'+c.toString(16).padStart(6,'0'));
 const TEAMNAME={A:'הכתומים',B:'הכחולים'},TEAMCI={A:0,B:1};
-const BASE={maxHp:100,dmg:22,fireCd:.28,ammo:3,reload:1.4,bSpeed:32,bSize:.22,bounces:0,shots:1,spread:0,homing:0,explode:0,lifesteal:0,speed:9,jumps:1,blockCd:4,knock:5,grav:7,ghost:0,blockDur:.38,regen:0,jumpV:12,grow:0,accel:0,trick:0,timed:0,burst:1,poison:0,slow:0,stun:0,tele:0,blockReload:0,dash:0,shock:0,frost:0,bombs:0,empower:0,phoenix:0,saw:0,sneaky:0,split:0,implode:0,pact:0,scav:0,blood:0,stealth:0,selfSafe:0};
+const BASE={maxHp:100,dmg:22,fireCd:.28,ammo:3,reload:1.4,bSpeed:32,bSize:.22,bounces:0,shots:1,spread:0,homing:0,explode:0,lifesteal:0,speed:9,jumps:1,blockCd:4,knock:5,grav:7,ghost:0,blockDur:.38,regen:0,jumpV:12,grow:0,accel:0,trick:0,timed:0,burst:1,poison:0,slow:0,stun:0,tele:0,blockReload:0,dash:0,shock:0,frost:0,bombs:0,empower:0,phoenix:0,saw:0,sneaky:0,split:0,implode:0,pact:0,scav:0,blood:0,selfSafe:0};
 const WHITE=new THREE.Color(0xffffff);
 function makeFighter(){
   const g=new THREE.Group();
@@ -378,7 +378,6 @@ const CARDS=[
  {n:'נבלה',d:'כל פגיעה מחזירה לך כדור.',f:s=>{s.scav=1;s.ammo+=1},p:['פגיעה = +1 כדור','+1 כדור במחסנית'],m:[]},
  {n:'טעם של דם',d:'אחרי פגיעה אתה רץ מהר יותר.',f:s=>{s.blood=1;s.dmg*=1.05},p:['+40% מהירות ל־2 שניות אחרי פגיעה'],m:[]},
  {n:'ירייה מהירה',d:'כדורים מהירים במיוחד.',f:s=>{s.bSpeed*=1.5;s.reload*=.9},p:['+50% מהירות כדור','-10% זמן טעינה'],m:[]},
- {n:'מצב התגנבות',d:'מאחורי קיר, היריבים לא רואים את התגית שלך: לא שם, לא חיים ולא תחמושת.',f:s=>{s.stealth=1},p:['תגית נעלמת כשאתה מוסתר'],m:[]},
  {n:'חסינות עצמית',d:'הכדורים והפיצוצים שלך לא פוגעים בך. ההדף עדיין מעיף, אז אפשר לקפוץ על פיצוצים.',f:s=>{s.selfSafe=1},p:['בלי נזק עצמי'],m:[]},
  {n:'כדורי באולינג',d:'כדורים כבדים שמעיפים ומקפצים.',f:s=>{s.bSize*=1.4;s.knock*=1.8;s.bounces+=1;s.bSpeed*=.9},p:['הדף ×1.8','+1 קפיצה לכדור'],m:['-10% מהירות כדור']},
 ];
@@ -807,7 +806,7 @@ function handleEvent(m){if(!idOk(m.o)||m.o===myPeer||!m.d||typeof m.d!=='object'
     const pz=clamp(num(m.d.pz,0),0,2000);if(pz>0&&me.alive)poisons.push({dps:pz/3,t:3,from:m.o});slowT=Math.max(slowT,clamp(num(m.d.sl,0),0,8));stunT=Math.max(stunT,clamp(num(m.d.st,0),0,1.5))}
   else if(m.t==='x'){ring(va(m.d.p),clamp(num(m.d.R,2),.5,8),clamp(num(m.d.c,0xffffff)|0,0,0xffffff),false)}
   else if(m.t==='h'){if(m.d.s===myPeer&&me.st.lifesteal&&me.alive)me.hp=Math.min(me.st.maxHp,me.hp+clamp(num(m.d.d,0),0,500)*me.st.lifesteal)}}
-function myPres(){return{sh:me.st.stealth?1:0,rs:skipEp,cr:me.crouch?1:0,sw:me.st.saw?1:0,ld:lobbyDeadT>0?1:0,nm:nick,jt,tm:myTeam,sp:spectating()?1:0,p:[r2(me.pos.x),r2(me.pos.y),r2(me.pos.z)],v:[r2(me.vel.x),r2(me.vel.y),r2(me.vel.z)],a:[r2(me.aim.x),r2(me.aim.y),r2(me.aim.z)],
+function myPres(){return{rs:skipEp,cr:me.crouch?1:0,sw:me.st.saw?1:0,ld:lobbyDeadT>0?1:0,nm:nick,jt,tm:myTeam,sp:spectating()?1:0,p:[r2(me.pos.x),r2(me.pos.y),r2(me.pos.z)],v:[r2(me.vel.x),r2(me.vel.y),r2(me.vel.z)],a:[r2(me.aim.x),r2(me.aim.y),r2(me.aim.z)],
   hp:Math.max(0,Math.round(me.hp)),mh:me.st.maxHp,am:me.ammo,ma:me.st.ammo,rl:me.reloadT>0?1:0,bl:me.blockT>0?1:0,dead:myDead,pick:pickedEp,vote:votedEp}}
 function sendState(){if(!inRoom||!myPeer)return;
   stTick++;const busy=t=>{const dc=t&&t.dataChannel;return!!(dc&&dc.bufferedAmount>32768)};const relayBusy=()=>relays.some(r=>r.buffered&&r.buffered()>32768);
@@ -961,7 +960,7 @@ function upRemote(k,r,dt){const pr=r.pres,f=r.f;const tp=va(pr.p);const age=clam
   if(f.pos.distanceTo(tp)>6)f.pos.copy(tp);else f.pos.lerp(tp,1-Math.exp(-dt*12));
   f.vel.copy(va(pr.v));const a=va(pr.a);if(a.lengthSq()>.01)f.aim.copy(a.normalize());
   const h=clamp(num(pr.hp,100),0,2000);if(h<f.hp)f.flash=.15;f.hp=h;f.st.maxHp=clamp(num(pr.mh,100),1,2000);
-  if(pr.sh){r.losT=(r.losT||0)-dt;if(r.losT<=0){r.losT=.15;f.occl=losBlocked(cam.position,f.pos.clone().add(V(0,hitY(f)+.3,0)))}}else f.occl=false;
+  f.occl=!!pr.cr;
   f.crouch=!!pr.cr;f.blockT=pr.bl?1:0;f.onGround=Math.abs(f.vel.y)<.5;f.flash-=dt;f.ammo=clamp(num(pr.am,0)|0,0,40);f.st.ammo=clamp(num(pr.ma,3)|0,0,40);f.reloading=!!pr.rl;
   let vis=!!g&&!pr.sp;if(vis&&g.ph!=='lobby')vis=g.pl.includes(k)&&pr.dead!==g.ep;else if(vis)vis=!pr.ld;
   if(f.alive&&!vis&&g&&(((g.ph==='fight'||g.ph==='roundEnd')&&pr.dead===g.ep)||(g.ph==='lobby'&&pr.ld))){const c=f.pos.clone();c.y+=.8;burst(c,f.color,34,11);snd('kill',{at:c});shake(.3)}
