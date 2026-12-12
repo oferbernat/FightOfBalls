@@ -1063,7 +1063,7 @@ function botDamage(id,d,from){const B=bots.get(id);if(!B||!botDmgOn(B)||B.blockT
   const k=clamp(num(d.k,5),-60,60),dir=V(num(d.x),0,num(d.z));if(dir.lengthSq()>1e-6){f.vel.addScaledVector(dir.normalize(),k);f.vel.y+=2.5}
   const dm=clamp(num(d.d,0),0,600);f.hp-=dm;B.lastHurt=performance.now();
   const pz=clamp(num(d.pz,0),0,2000);if(pz>0)B.poisons.push({dps:pz/3,t:3});B.slowT=Math.max(B.slowT,clamp(num(d.sl,0),0,8));B.stunT=Math.max(B.stunT,clamp(num(d.st,0),0,1.5));
-  if(dm>0&&from&&from!==id){const h={t:'h',o:id,d:{s:from,d:Math.round(dm)}};sendAll(h);handleEvent(h);if(B.tgt!==from&&Math.random()<.6){B.tgt=from}}
+  if(dm>0&&from&&from!==id){const h={t:'h',o:id,d:{s:from,d:Math.round(dm)}};sendAll(h);handleEvent(h);if(B.tgt!==from&&Math.random()<.6){B.tgt=from}B.hurtBy=from;B.hurtT=performance.now()}
   if(f.hp<=0)botDie(B)}
 // a bot's bullet / blast hit someone
 function botHit(bid,victim,dmg,dir,k){const B=bots.get(bid);if(!B)return;let d=dmg,pz=0;const s=B.f.st;if(s.poison){pz=dmg*s.poison;d=dmg*.4}
@@ -1093,8 +1093,12 @@ function botsTick(dt){if(!isHost||!myG||!bots.size)return;dt=Math.min(dt,.05);co
     const act=B.alive&&botPlaying(B)&&(G.ph==='fight'||G.ph==='lobby'||G.ph==='countdown');
     if(B.alive){let mx=0,mz=0,jump=false,fire=false;
       if(act&&G.ph!=='countdown'&&B.stunT<=0){
-        const T=G.ph==='fight'?botTargets(B):[];let tg=T.find(x=>x.p===B.tgt);
-        if(!tg||Math.random()<dt*.5){let bd=1e9;for(const x of T){const d=x.f.pos.distanceTo(f.pos)+(x.p===B.tgt?-4:0);if(d<bd){bd=d;tg=x}}B.tgt=tg?tg.p:null}
+        const eye0=f.pos.clone();eye0.y+=1.25;
+        const T=(G.ph==='fight'?botTargets(B):[]).filter(x=>{const c=x.f.pos.clone();c.y+=hitY(x.f)+.3;if(!x.f.crouch)return true;
+          if(B.hurtBy===x.p&&now-B.hurtT<1500)return true;return eye0.distanceTo(c)<D.see&&!losBlocked(eye0,c)});
+        let tg=T.find(x=>x.p===B.tgt);
+        if(!tg||Math.random()<dt*.5){let bd=1e9;for(const x of T){const d=x.f.pos.distanceTo(f.pos)+(x.p===B.tgt?-4:0);if(d<bd){bd=d;tg=x}}if(tg)B.tgt=tg.p}
+        if(tg){B.lk=[tg.f.pos.x,tg.f.pos.z];B.lkT=4}else if(B.lk){B.lkT-=dt;if(B.lkT>0){B.wp=B.lk;B.wpT=1}else B.lk=null}
         if(tg){const eye=f.pos.clone();eye.y+=1.25;const tc=tg.f.pos.clone();tc.y+=hitY(tg.f);const dist=eye.distanceTo(tc);
           const see=dist<D.see&&!losBlocked(eye,tc);B.seeT=see?B.seeT+dt:0;
           // aim: lead the target, lift for bullet drop, wobble a bit
@@ -1106,12 +1110,13 @@ function botsTick(dt){if(!isHost||!myG||!bots.size)return;dt=Math.min(dt,.05);co
             const fw=hl>11?1:hl<5?-.8:(Math.random()<.5?.2:-.1);hd.normalize();mx=hd.x*fw-hd.z*B.strafe*.9;mz=hd.z*fw+hd.x*B.strafe*.9;
             if(f.onGround&&Math.random()<dt*D.jump*2)jump=true;
             if(B.seeT>D.react&&f.aim.dot(want)>.985&&B.fireT<=0&&B.reloadT<=0)fire=true}
-          else{if(B.detT>0){B.detT-=dt;mx=B.detD.x;mz=B.detD.z}else{hd.normalize();mx=hd.x;mz=hd.z}
+          else{{hd.normalize();mx=hd.x;mz=hd.z}
             if(tc.y-f.pos.y>1.5&&hl<6&&f.onGround)jump=true}}
         else{B.wpT-=dt;if(!B.wp||B.wpT<=0||Math.hypot(B.wp[0]-f.pos.x,B.wp[1]-f.pos.z)<1.5){B.wpT=3+Math.random()*3;const s=SPAWNS[Math.random()*SPAWNS.length|0];B.wp=[s[0]+(Math.random()-.5)*8,s[1]+(Math.random()-.5)*8]}
           mx=B.wp[0]-f.pos.x;mz=B.wp[1]-f.pos.z;const l=Math.hypot(mx,mz)||1;mx/=l;mz/=l;mx*=.6;mz*=.6}
+        if(B.detT>0){B.detT-=dt;mx=B.detD.x;mz=B.detD.z}
         const want=Math.hypot(mx,mz);if(want>.01){const r=botMoveDir(B,mx,mz);const k=Math.min(1,want);mx=r[0]*k;mz=r[1]*k;if(r[2]&&f.onGround)jump=true;
-          const hs=Math.hypot(f.vel.x,f.vel.z);if(f.onGround&&hs<1.2&&want>.3){B.stuckT+=dt;if(B.stuckT>.25)jump=true;if(B.stuckT>.9){B.stuckT=0;const a=(Math.random()<.5?1:-1)*(1.2+Math.random());B.detT=1;B.detD=V(mx*Math.cos(a)-mz*Math.sin(a),0,mx*Math.sin(a)+mz*Math.cos(a))}}else B.stuckT=0}
+          const hs=Math.hypot(f.vel.x,f.vel.z);if(hs<1.2&&want>.3){B.stuckT+=dt;if(B.stuckT>.25&&f.onGround)jump=true;if(B.stuckT>.9){B.stuckT=0;const a=(Math.random()<.5?1:-1)*(1.2+Math.random());B.detT=1;B.detD=V(mx*Math.cos(a)-mz*Math.sin(a),0,mx*Math.sin(a)+mz*Math.cos(a));B.wpT=0}}else B.stuckT=0}
         // airborne with nothing below: steer back toward the middle
         if(!f.onGround&&!floorAt(f.pos.x,f.pos.z,f.pos.y)){const c=V(-f.pos.x,0,-f.pos.z);if(c.lengthSq()>1){c.normalize();mx=c.x;mz=c.z}if(f.jumpsLeft>0&&f.vel.y<-4&&f.pos.y<1)jump=true}
         // shield up against incoming bullets
