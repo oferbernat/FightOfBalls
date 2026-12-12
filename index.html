@@ -27,7 +27,9 @@ button,input{font:inherit}button{cursor:pointer}
 #cross{position:fixed;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;pointer-events:none;z-index:4;display:none}
 #cross::before,#cross::after{content:'';position:absolute;background:#fff;box-shadow:0 0 2px #000}#cross::before{left:10px;top:0;width:2px;height:22px}#cross::after{top:10px;left:0;height:2px;width:22px}
 #lockmsg{position:fixed;left:50%;top:60%;transform:translateX(-50%);background:#000a;padding:8px 14px;border-radius:10px;font-size:14px;pointer-events:none;z-index:4;display:none;white-space:nowrap}
-#bFire{right:calc(max(16px,env(safe-area-inset-right)) + 148px);bottom:112px;display:none;width:74px;height:74px;background:#ff8a2b66}
+#bFire{right:calc(max(16px,env(safe-area-inset-right)) + 148px);bottom:112px;display:none;width:74px;height:74px;background:#ff8a2b66;touch-action:none}
+#bFireL{left:max(16px,env(safe-area-inset-left));bottom:170px;display:none;width:66px;height:66px;background:#ff8a2b55;touch-action:none}
+.tb.held{background:#ff8a2bcc}
 #quit{pointer-events:auto;border:0;background:#0006;color:var(--ink);border-radius:9px;padding:6px 12px;font-size:13px;min-height:34px;display:none}
 #mycards{position:fixed;bottom:44px;right:12px;display:flex;flex-wrap:wrap;gap:4px;max-width:46%;pointer-events:none;z-index:4}
 #mycards span{font-size:12px;background:#0007;padding:2px 8px;border-radius:9px}
@@ -76,6 +78,7 @@ button,input{font:inherit}button{cursor:pointer}
 .tr .n{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tr .s{font-family:"Secular One";font-size:20px}.tr .v{font-size:13px;opacity:.8;text-align:end}
 #lobby{position:fixed;top:max(50px,calc(env(safe-area-inset-top) + 40px));right:12px;z-index:8;width:min(320px,calc(100% - 24px));max-height:calc(100% - 70px);overflow:auto;background:#2a2131ee;border:2px solid #ffffff22;border-radius:16px;padding:14px;display:none;flex-direction:column;gap:10px}
 #lobby.on{display:flex}
+#lobby.min>*:not(.lc){display:none!important}#lobby.min{width:auto}
 .lc{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #lcode{font-family:"Secular One";font-size:30px;direction:ltr;letter-spacing:.12em;color:var(--me);user-select:text;-webkit-user-select:text}
 .sm{border:0;background:#ffffff1c;color:var(--ink);border-radius:9px;padding:6px 12px;min-height:36px;font-size:14px}
@@ -95,7 +98,7 @@ button,input{font:inherit}button{cursor:pointer}
 <div id="big"></div><div id="toast"></div><div id="hint"></div>
 
 <div id="touch">
-  <div id="zL"><div class="tlab" style="left:16px">תזוזה</div></div>
+  <div id="zL"><div class="tlab" style="left:16px">תזוזה</div><button class="tb" id="bFireL">ירי</button></div>
   <div id="zR"><div class="tlab" style="right:16px">כיוון וירי</div>
     <button class="tb" id="bJump">קפיצה</button><button class="tb" id="bBlock">חסימה</button><button class="tb" id="bReload">טעינה</button><button class="tb" id="bFire">ירי</button></div>
 </div>
@@ -111,14 +114,14 @@ button,input{font:inherit}button{cursor:pointer}
   <p class="note" id="status"></p><button class="sm" id="cancel" style="display:none">ביטול</button>
   <div class="ctl">
     <div><b>מחשב</b>WASD או חיצים – תזוזה<br>עכבר – כיוון, לחיצה – ירי<br>R – טעינה · רווח – קפיצה<br>Shift / קליק ימני – חסימה</div>
-    <div><b>טלפון (עדיף לרוחב)</b>צד שמאל – ג׳ויסטיק תזוזה<br>צד ימין – ג׳ויסטיק כיוון שגם יורה<br>כפתורי טעינה, קפיצה וחסימה בצד ימין</div>
+    <div><b>טלפון (עדיף לרוחב)</b>צד שמאל – ג׳ויסטיק תזוזה<br>צד ימין – ג׳ויסטיק כיוון שגם יורה<br>כפתורי טעינה, קפיצה וחסימה בצד ימין<br>כפתור ירי (יש בשני הצדדים): מחזיקים ומחליקים כדי לכוון תוך כדי ירי</div>
     <div><b>שלט (גם בטלפון)</b>סטיק שמאל – תזוזה · סטיק ימין – מבט<br>RT – ירי · A – קפיצה · X – טעינה<br>LB / LT / B – חסימה<br>בבחירת קלף: חיצים ו־A · Start – התחלת משחק</div>
   </div>
   <p class="note">הכדורים והפיצוצים שלך פוגעים גם בך! אין קירות מסביב: מי שנופל לריק האדום חוטף נזק ועף חזרה גבוה לזירה. אין טעינה אוטומטית: כשהמחסנית נגמרת לוחצים R. צריך חיבור לאינטרנט כדי למצוא את החדר; אחרי זה המשחק עובר ישירות בין המחשבים.</p>
 </div></div>
 
 <div id="lobby">
-  <div class="lc">קוד החדר <span id="lcode"></span><button class="sm" id="copy">העתק</button></div>
+  <div class="lc">קוד החדר <span id="lcode"></span><button class="sm" id="copy">העתק</button><button class="sm" id="lmin">הסתר</button></div>
   <div class="seg" id="mode"><button data-m="duel">1 נגד 1</button><button data-m="teams">2 נגד 2</button><button data-m="ffa">כל אחד לעצמו</button></div>
   <p class="note" id="mdesc"></p>
   <div class="tbl" id="lplayers"></div>
@@ -335,7 +338,7 @@ $('#view').addEventListener('click',e=>{e.currentTarget.blur();toggleView()});
 $('#view').textContent=fps?'מבט מלמעלה (V)':'גוף ראשון (V)';
 const sticks={L:{id:null,ox:0,oy:0,x:0,y:0,el:$('#stL')},R:{id:null,ox:0,oy:0,x:0,y:0,el:$('#stR')}};
 function sStart(s,e){wakeAudio();s.id=e.pointerId;s.ox=e.clientX;s.oy=e.clientY;s.x=s.y=0;s.el.style.display='block';s.el.style.left=e.clientX+'px';s.el.style.top=e.clientY+'px';s.el.firstChild.style.transform=''}
-$('#zL').addEventListener('pointerdown',e=>{touchMode=true;sStart(sticks.L,e)});
+$('#zL').addEventListener('pointerdown',e=>{if(e.target.closest('.tb'))return;touchMode=true;sStart(sticks.L,e)});
 $('#zR').addEventListener('pointerdown',e=>{if(e.target.closest('.tb'))return;touchMode=true;sStart(sticks.R,e)});
 addEventListener('pointermove',e=>{for(const s of Object.values(sticks))if(s.id===e.pointerId){let dx=e.clientX-s.ox,dy=e.clientY-s.oy;const l=Math.hypot(dx,dy),mx=50;
   if(l>mx){dx*=mx/l;dy*=mx/l}s.x=dx/mx;s.y=dy/mx;s.el.firstChild.style.transform=`translate(${dx}px,${dy}px)`}});
@@ -344,8 +347,14 @@ addEventListener('pointerup',sEnd);addEventListener('pointercancel',sEnd);
 $('#bJump').addEventListener('pointerdown',e=>{e.stopPropagation();jumpReq=true});
 $('#bBlock').addEventListener('pointerdown',e=>{e.stopPropagation();blockReq=true});
 $('#bReload').addEventListener('pointerdown',e=>{e.stopPropagation();reloadReq=true});
-$('#bFire').addEventListener('pointerdown',e=>{e.stopPropagation();fireHeld=true});
-for(const ev of['pointerup','pointercancel','pointerleave'])$('#bFire').addEventListener(ev,()=>{fireHeld=false});
+// fire buttons: hold to shoot, drag while holding to aim
+const fireTouches=new Map();
+for(const id of['#bFire','#bFireL']){const el=$(id);
+  el.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();wakeAudio();try{el.setPointerCapture(e.pointerId)}catch(x){}fireTouches.set(e.pointerId,{x:e.clientX,y:e.clientY,el});el.classList.add('held');fireHeld=true});
+  el.addEventListener('pointermove',e=>{const t=fireTouches.get(e.pointerId);if(!t)return;const dx=e.clientX-t.x,dy=e.clientY-t.y;t.x=e.clientX;t.y=e.clientY;
+    yaw-=dx*.0065;pitch=clamp(pitch-dy*.0055,-1.35,1.35)});
+  const up=e=>{const t=fireTouches.get(e.pointerId);if(!t)return;fireTouches.delete(e.pointerId);t.el.classList.remove('held');fireHeld=fireTouches.size>0};
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up)}
 
 // ---------- physics ----------
 const HX=.6,HY=1.6;
@@ -515,58 +524,113 @@ function noPeerLib(){if(typeof Peer==='undefined'){status('לא הצלחתי ל�
 const ERR={'peer-unavailable':'לא נמצא חדר עם הקוד הזה. בדוק את הקוד ושהחדר עדיין פתוח.','network':'בעיית רשת. בדוק את החיבור לאינטרנט.','server-error':'שרת החיבור לא זמין כרגע. נסה שוב בעוד רגע.',
   'browser-incompatible':'הדפדפן הזה לא תומך בחיבור ישיר. נסה Chrome או Firefox.','socket-error':'בעיית חיבור לשרת. נסה שוב.','socket-closed':'החיבור לשרת נסגר. נסה שוב.'};
 const PEEROPT={debug:0,config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'}]}};
-let waitTick=0;
+// ---------- relay fallback: tiny MQTT-over-WebSocket client (public brokers) ----------
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const TOP=c=>({up:'sbavim3d-v1/'+c+'/up',down:'sbavim3d-v1/'+c+'/down'});
+let relays=[],relayTopics=null,lastHostMsg=0;
+function mqttConnect(url,clientId,onMsg){return new Promise((res,rej)=>{let ws;try{ws=new WebSocket(url,'mqtt')}catch(e){return rej(e)}
+  ws.binaryType='arraybuffer';let ok=false,buf=new Uint8Array(0),ping=0;const enc=new TextEncoder(),dec=new TextDecoder();
+  const to=setTimeout(()=>{if(!ok){try{ws.close()}catch(e){}rej(new Error('timeout'))}},7000);
+  const str=s=>{const b=enc.encode(s);const a=new Uint8Array(b.length+2);a[0]=b.length>>8;a[1]=b.length&255;a.set(b,2);return a};
+  const cat=(...xs)=>{let n=0;for(const x of xs)n+=x.length;const a=new Uint8Array(n);let o=0;for(const x of xs){a.set(x,o);o+=x.length}return a};
+  const pkt=(h,body)=>{const hd=[h];let n=body.length;do{let d=n%128;n=Math.floor(n/128);if(n>0)d|=128;hd.push(d)}while(n>0);return cat(Uint8Array.from(hd),body)};
+  const api={open:()=>ok&&ws.readyState===1,onclose:null,
+    pub(topic,obj){if(ws.readyState!==1)return;try{ws.send(pkt(0x30,cat(str(topic),enc.encode(JSON.stringify(obj)))))}catch(e){}},
+    sub(topic){try{ws.send(pkt(0x82,cat(Uint8Array.from([0,1]),str(topic),Uint8Array.from([0]))))}catch(e){}},
+    close(){clearInterval(ping);api.onclose=null;try{ws.send(Uint8Array.from([0xe0,0]))}catch(e){}try{ws.close()}catch(e){}}};
+  ws.onopen=()=>{try{ws.send(pkt(0x10,cat(str('MQTT'),Uint8Array.from([4,2,0,30]),str(clientId))))}catch(e){}};
+  ws.onmessage=ev=>{if(!(ev.data instanceof ArrayBuffer))return;buf=cat(buf,new Uint8Array(ev.data));
+    while(buf.length>=2){let mul=1,len=0,i=1,b;do{if(i>=buf.length)return;b=buf[i++];len+=(b&127)*mul;mul*=128}while(b&128&&i<5);
+      if(buf.length<i+len)return;const first=buf[0],type=first>>4,body=buf.slice(i,i+len);buf=buf.slice(i+len);
+      if(type===2){if(body[1]!==0){clearTimeout(to);try{ws.close()}catch(e){}return rej(new Error('refused'))}ok=true;clearTimeout(to);ping=setInterval(()=>{try{ws.send(Uint8Array.from([0xc0,0]))}catch(e){}},20000);res(api)}
+      else if(type===3){const tl=(body[0]<<8)|body[1];const q=(first>>1)&3;const topic=dec.decode(body.subarray(2,2+tl));const pl=body.subarray(2+tl+(q?2:0));
+        let m=null;try{m=JSON.parse(dec.decode(pl))}catch(e){}if(m&&typeof m==='object')onMsg(topic,m)}}};
+  ws.onerror=()=>{};ws.onclose=()=>{clearInterval(ping);if(!ok){clearTimeout(to);rej(new Error('closed'))}else if(api.onclose)api.onclose()}})}
+function relayPub(m){if(!relayTopics)return;const t=isHost?relayTopics.down:relayTopics.up;for(const r of relays)if(r.open())r.pub(t,m)}
+function closeRelays(){for(const r of relays)try{r.close()}catch(e){}relays=[];relayTopics=null}
+// host side: every room also listens on the relay so blocked players can still join
+function hostRelay(c,tok){const tp=TOP(c);const cid='h'+Math.random().toString(36).slice(2,10);
+  return BROKERS.map((u,i)=>mqttConnect(u,cid+i,(t,m)=>{if(tok===joinTok)hostRelayMsg(m)}).then(api=>{if(tok!==joinTok){api.close();return null}api.sub(tp.up);relays.push(api);relayTopics=tp;return api}).catch(()=>null))}
+function hostRelayMsg(m){if(!inRoom||!idOk(m.from)||m.from===myPeer)return;const id=m.from;let c=conns.get(id);
+  if(!c){if(conns.size>=7){relayPub({t:'full',to:id});return}c={relay:true,open:true,peer:id,seen:0,send(x){relayPub({...x,to:id})}};conns.set(id,c)}
+  if(!c.relay)return;c.seen=performance.now();hostRecv(id,m)}
+function sendAll(m,except){let rel=false;for(const c of conns.values()){if(c.peer===except)continue;if(c.relay){rel=true;continue}try{c.open&&c.send(m)}catch(e){}}
+  if(rel)relayPub(except?{...m,ex:except}:m)}
+// ---------- connect flow ----------
+let waitTick=0,joinTok=0;
 function startWait(p,base){clearInterval(waitTick);const t0=Date.now();$('#cancel').style.display='inline-block';
   waitTick=setInterval(()=>{if(peer!==p||inRoom){clearInterval(waitTick);$('#cancel').style.display='none';return}
-    const sec=(Date.now()-t0)/1000|0;if(sec>=8&&p.open!==true)status(`השרת של PeerJS איטי כרגע, ממשיך לנסות… ${sec} שנ׳ (לפעמים זה לוקח עד דקה)`)},1000)}
+    const sec=(Date.now()-t0)/1000|0;if(sec>=8&&p.open!==true)status(`השרת של PeerJS איטי כרגע, ממשיך לנסות… ${sec} שנ׳`)},1000)}
 function stopWait(){clearInterval(waitTick);$('#cancel').style.display='none'}
 $('#cancel').onclick=()=>{stopWait();fail('בוטל.')};
 function fail(t){stopWait();status(t);busy(false);destroyPeer()}
-function destroyPeer(){const p=peer;peer=null;hostConn=null;conns=new Map();inbox.clear();try{p&&p.destroy()}catch(e){}}
+function destroyPeer(){joinTok++;const p=peer;peer=null;hostConn=null;conns=new Map();inbox.clear();closeRelays();try{p&&p.destroy()}catch(e){}}
 function watchIce(cn,onFail){const tryAttach=()=>{const pc=cn.peerConnection;if(!pc)return setTimeout(tryAttach,200);
   pc.addEventListener('iceconnectionstatechange',()=>{if(pc.iceConnectionState==='failed')onFail()})};tryAttach()}
-$('#create').onclick=()=>{if(noPeerLib())return;wakeAudio();nick=getNick();busy(true);status('מתחבר לשרת החיבורים…');tryCreate(0)};
-function tryCreate(n){const c=genCode();const p=new Peer(PREFIX+c,PEEROPT);peer=p;
-  const to=setTimeout(()=>{if(peer===p&&!inRoom)fail('השרת של PeerJS לא ענה במשך דקה וחצי. כנראה שהוא עמוס או למטה כרגע; נסה שוב מאוחר יותר.')},90000);startWait(p);
-  p.on('open',id=>{if(peer!==p)return;clearTimeout(to);code=c;myPeer=hostId=id;isHost=true;enterRoom()});
+$('#create').onclick=()=>{if(noPeerLib())return;wakeAudio();nick=getNick();busy(true);status('יוצר חדר…');tryCreate(0)};
+function tryCreate(n){const tok=++joinTok;const c=genCode();const p=new Peer(PREFIX+c,PEEROPT);peer=p;let opened=false,peerDead=false,relayDone=false,relayAny=false;
+  const open=()=>{if(opened||tok!==joinTok)return;opened=true;stopWait();code=c;myPeer=hostId=PREFIX+c;isHost=true;enterRoom()};
+  const maybeFail=()=>{if(!opened&&peerDead&&relayDone&&!relayAny&&tok===joinTok)fail('לא הצלחתי ליצור חדר: גם שרת PeerJS וגם שרתי הממסר לא זמינים. בדוק את האינטרנט ונסה שוב.')};
+  startWait(p);
+  const prs=hostRelay(c,tok);prs.forEach(pr=>pr.then(api=>{if(api){relayAny=true;open()}}));Promise.all(prs).then(()=>{relayDone=true;maybeFail()});
+  p.on('open',()=>{if(peer!==p)return;open()});
   p.on('connection',cn=>{if(peer!==p)return;
     cn.on('open',()=>{if(peer!==p){try{cn.close()}catch(e){}return}if(conns.size>=7){try{cn.send({t:'full'})}catch(e){}setTimeout(()=>cn.close(),400);return}conns.set(cn.peer,cn)});
     cn.on('data',d=>{if(peer===p)hostRecv(cn.peer,d)});cn.on('close',()=>{if(peer!==p||conns.get(cn.peer)!==cn)return;conns.delete(cn.peer);inbox.delete(cn.peer)});cn.on('error',()=>{})});
-  p.on('error',e=>{if(peer!==p)return;if(e.type==='unavailable-id'&&n<4){clearTimeout(to);peer=null;try{p.destroy()}catch(x){}tryCreate(n+1);return}
-    if(inRoom)return;clearTimeout(to);fail(ERR[e.type]||'משהו השתבש ביצירת החדר. נסה שוב.')});
+  p.on('error',e=>{if(peer!==p)return;
+    if(e.type==='unavailable-id'&&!opened&&n<4){closeRelays();peer=null;try{p.destroy()}catch(x){}tryCreate(n+1);return}
+    if(!opened){peerDead=true;maybeFail()}});
   p.on('disconnected',()=>{if(peer!==p)return;setTimeout(()=>{try{if(peer===p&&inRoom&&!p.destroyed&&p.disconnected)p.reconnect()}catch(e){}},1000)})}
 $('#join').onclick=()=>{if(noPeerLib())return;const c=$('#jcode').value;if(c.length!==5){status('הקוד צריך להיות 5 תווים.');return}
   wakeAudio();nick=getNick();busy(true);status('1/3 מתחבר לשרת החיבורים…');
-  const p=new Peer(PEEROPT);peer=p;let stage=1;
-  let to=setTimeout(()=>{if(peer===p&&!inRoom)fail('השרת של PeerJS לא ענה במשך דקה וחצי. כנראה שהוא עמוס או למטה כרגע; נסה שוב מאוחר יותר.')},90000);startWait(p);
-  const stage2=()=>{clearTimeout(to);to=setTimeout(()=>{if(peer!==p||inRoom)return;fail(stage===2?'המארח לא עונה. ודא שהקוד נכון ושהחדר עדיין פתוח אצלו (בלי לרענן את הדף).':'החיבור הישיר נחסם ברשת. נסו רשת אחרת או נקודה חמה מהטלפון.')},20000)};
-  p.on('open',id=>{if(peer!==p)return;stage=2;stage2();status('2/3 מחפש את החדר…');myPeer=id;const cn=p.connect(PREFIX+c,{reliable:true,serialization:'json'});hostConn=cn;
-    watchIce(cn,()=>{if(peer===p&&!inRoom){clearTimeout(to);fail('החיבור הישיר נחסם ברשת. נסו רשת אחרת או נקודה חמה מהטלפון.')}});
+  const tok=++joinTok;const p=new Peer(PEEROPT);peer=p;let stage=1,fell=false;startWait(p);
+  const fallback=why=>{if(fell||tok!==joinTok||inRoom)return;fell=true;clearTimeout(to);stopWait();peer=null;try{p.destroy()}catch(e){}relayJoin(c,why)};
+  let to=setTimeout(()=>fallback('השרת של PeerJS לא עונה'),10000);
+  p.on('open',id=>{if(peer!==p)return;stage=2;clearTimeout(to);to=setTimeout(()=>fallback(stage===2?'המארח לא נמצא בחיבור הישיר':'החיבור הישיר נחסם'),9000);
+    status('2/3 מחפש את החדר…');myPeer=id;const cn=p.connect(PREFIX+c,{reliable:true,serialization:'json'});hostConn=cn;
+    watchIce(cn,()=>fallback('החיבור הישיר נחסם ברשת'));
     setTimeout(()=>{if(peer===p&&stage===2&&!inRoom){stage=3;status('3/3 מתחבר ישירות למארח…')}},2500);
-    cn.on('open',()=>{if(peer!==p||hostConn!==cn)return;clearTimeout(to);code=c;hostId=PREFIX+c;isHost=false;enterRoom()});
+    cn.on('open',()=>{if(peer!==p||hostConn!==cn)return;clearTimeout(to);stopWait();code=c;hostId=PREFIX+c;isHost=false;enterRoom()});
     cn.on('data',d=>{if(peer===p&&hostConn===cn)clientRecv(d)});
     cn.on('close',()=>{if(peer!==p||hostConn!==cn||!inRoom)return;leaveRoom();status('המארח סגר את החדר או שהחיבור נותק.');toast('החיבור למארח נותק')});
     cn.on('error',()=>{})});
-  p.on('error',e=>{if(peer!==p||inRoom)return;clearTimeout(to);fail(ERR[e.type]||'לא הצלחתי להתחבר. נסה שוב.')})};
-function enterRoom(){inRoom=true;jt=Date.now();resetStats();g=myG=null;lastEp=lastPh=null;myDead=pickedEp=votedEp=null;myTeam=null;world={};
+  p.on('error',e=>{if(peer!==p||inRoom)return;fallback(ERR[e.type]||'שגיאה בחיבור הישיר')})};
+async function relayJoin(c,why){const tok=joinTok;status(why+' – מתחבר דרך שרת ממסר…');$('#cancel').style.display='inline-block';
+  if(!myPeer)myPeer='r'+Math.random().toString(36).slice(2,12);const id=myPeer;const tp=TOP(c);let got=false,api=null;
+  const onMsg=(t,m)=>{if(tok!==joinTok)return;if(m.to&&m.to!==id)return;if(m.ex===id)return;
+    if(!got){if(m.t!=='w'&&m.t!=='full')return;got=true;clearInterval(hello);clearTimeout(to2);$('#cancel').style.display='none';
+      if(m.t==='full'){fail('החדר מלא (8 שחקנים).');return}code=c;hostId=PREFIX+c;isHost=false;enterRoom()}
+    lastHostMsg=performance.now();if(m.t==='bye'){leaveRoom();status('המארח סגר את החדר.');return}clientRecv(m)};
+  for(const u of BROKERS){try{api=await mqttConnect(u,'c'+id.slice(0,10)+Math.random().toString(36).slice(2,6),onMsg);break}catch(e){}if(tok!==joinTok)return}
+  if(tok!==joinTok){api&&api.close();return}
+  if(!api){fail('לא הצלחתי להתחבר: גם החיבור הישיר וגם שרתי הממסר חסומים ברשת הזו. נסו רשת אחרת או נקודה חמה מהטלפון.');return}
+  api.sub(tp.down);relays=[api];relayTopics=tp;
+  api.onclose=()=>{if(tok===joinTok&&inRoom){leaveRoom();status('החיבור לשרת הממסר נותק.');toast('החיבור נותק')}};
+  hostConn={relay:true,get open(){return api.open()},send(m){api.pub(tp.up,{...m,from:id})},close(){}};
+  status('מחפש את החדר דרך שרת הממסר…');
+  const hello=setInterval(()=>{if(tok===joinTok)hostConn.send({t:'hello'})},600);hostConn.send({t:'hello'});
+  const to2=setTimeout(()=>{if(!got&&tok===joinTok){clearInterval(hello);fail('לא נמצא חדר עם הקוד הזה. בדוק את הקוד ושהחדר עדיין פתוח אצל המארח.')}},10000)}
+function enterRoom(){inRoom=true;jt=Date.now();resetStats();g=myG=null;lastEp=lastPh=null;myDead=pickedEp=votedEp=null;myTeam=null;world={};lastHostMsg=performance.now();
   if(isHost){myG=newG();g=myG}
   $('#lcode').textContent=code;$('#menu').classList.remove('on');spawnAt(SPAWNS[Math.random()*SPAWNS.length|0]);me.g.visible=true;
   status('');busy(false)}
-function leaveRoom(){inRoom=false;buildMap(0);const op=peer,oc=hostConn,old=conns;peer=null;hostConn=null;conns=new Map();inbox.clear();
-  try{oc&&oc.close()}catch(e){}for(const c of old.values())try{c.send({t:'bye'})}catch(e){}
+function leaveRoom(){inRoom=false;buildMap(0);joinTok++;const op=peer,oc=hostConn,old=conns;
+  if(isHost)relayPub({t:'bye'});for(const c of old.values())if(!c.relay)try{c.send({t:'bye'})}catch(e){}
+  const rl=relays;relays=[];relayTopics=null;setTimeout(()=>{for(const r of rl)try{r.close()}catch(e){}},200);
+  peer=null;hostConn=null;conns=new Map();inbox.clear();try{oc&&oc.close()}catch(e){}
   setTimeout(()=>{try{op&&op.destroy()}catch(e){}},300);
   for(const r of rem.values())dropFighter(r.f);rem.clear();clearBullets();
   g=myG=null;isHost=false;myPeer=null;me.g.visible=false;me.tag.style.display='none';$('#menu').classList.add('on')}
 function sendEvent(m){if(!inRoom)return;
-  if(isHost){m.o=myPeer;for(const c of conns.values())try{c.open&&c.send(m)}catch(e){}}
+  if(isHost){m.o=myPeer;sendAll(m)}
   else if(hostConn&&hostConn.open)try{hostConn.send(m)}catch(e){}}
 function hostRecv(id,m){if(!m||typeof m!=='object')return;
   if(m.t==='s'){if(m.d&&typeof m.d==='object')inbox.set(id,{pres:m.d,t:performance.now()});return}
-  if(m.t==='f'||m.t==='h'||m.t==='d'||m.t==='x'){const out={t:m.t,o:id,d:m.d};for(const[k,c]of conns)if(k!==id)try{c.open&&c.send(out)}catch(e){}handleEvent(out)}}
+  if(m.t==='f'||m.t==='h'||m.t==='d'||m.t==='x'){const out={t:m.t,o:id,d:m.d};sendAll(out,id);handleEvent(out)}}
 function clientRecv(m){if(!m||typeof m!=='object')return;
   if(m.t==='w'){if(m.all&&typeof m.all==='object')world=m.all;const cg=cleanG(m.g);if(cg)g=cg;return}
   if(m.t==='full'){leaveRoom();status('החדר מלא (8 שחקנים).');return}
-  if(m.t==='bye'){return}
+  if(m.t==='bye'||m.t==='hello'){return}
   handleEvent(m)}
 function handleEvent(m){if(!idOk(m.o)||m.o===myPeer||!m.d||typeof m.d!=='object')return;const r=rem.get(m.o);
   if(m.t==='f'){if(!r||!r.f.alive)return;spawnVolley(m.o,r.f.bm,va(m.d.p),va(m.d.v).clampLength(0,150),cleanPrm(m.d.bp),false)}
@@ -577,12 +641,14 @@ function handleEvent(m){if(!idOk(m.o)||m.o===myPeer||!m.d||typeof m.d!=='object'
 function myPres(){return{sw:me.st.saw?1:0,ld:lobbyDeadT>0?1:0,nm:nick,jt,tm:myTeam,sp:spectating()?1:0,p:[r2(me.pos.x),r2(me.pos.y),r2(me.pos.z)],v:[r2(me.vel.x),r2(me.vel.y),r2(me.vel.z)],a:[r2(me.aim.x),r2(me.aim.y),r2(me.aim.z)],
   hp:Math.max(0,Math.round(me.hp)),mh:me.st.maxHp,am:me.ammo,ma:me.st.ammo,rl:me.reloadT>0?1:0,bl:me.blockT>0?1:0,dead:myDead,pick:pickedEp,vote:votedEp}}
 function sendState(){if(!inRoom||!myPeer)return;
-  if(isHost){const all={[myPeer]:myPres()};for(const[k,v]of inbox)all[k]=v.pres;const m={t:'w',all,g:myG};for(const c of conns.values())try{c.open&&c.send(m)}catch(e){}}
+  if(isHost){const all={[myPeer]:myPres()};for(const[k,v]of inbox)all[k]=v.pres;const m={t:'w',all,g:myG};sendAll(m)}
   else if(hostConn&&hostConn.open)try{hostConn.send({t:'s',d:myPres()})}catch(e){}}
 function resetStats(){me.st={...BASE};me.cards=[];me.hp=me.st.maxHp;me.ammo=me.st.ammo;me.reloadT=0}
 function spawnAt(s){me.launchT=0;launchDir=null;me.pos.set(s[0],0,s[1]);for(const b of boxes)if(ov(me.pos,b))me.pos.y=b.max.y;poisons=[];slowT=stunT=0;me.vel.set(0,0,0);me.aim.set(-Math.sign(s[0])||0,0,-Math.sign(s[1])||0);if(me.aim.lengthSq()<.1)me.aim.set(1,0,0);me.aim.normalize();
   me.hp=me.st.maxHp;me.ammo=me.st.ammo;me.reloadT=me.fireT=me.blockT=me.blockCd=0;me.alive=true;yaw=Math.atan2(me.aim.x,me.aim.z);pitch=0}
-$('#lleave').onclick=leaveRoom;$('#quit').onclick=leaveRoom;
+$('#lleave').onclick=leaveRoom;
+$('#lmin').onclick=e=>{const l=$('#lobby');l.classList.toggle('min');e.target.textContent=l.classList.contains('min')?'הצג':'הסתר'};
+if(innerHeight<500){$('#lobby').classList.add('min');$('#lmin').textContent='הצג'}$('#quit').onclick=leaveRoom;
 $('#copy').onclick=e=>{const b=e.target;const done=t=>{b.textContent=t;setTimeout(()=>b.textContent='העתק',1500)};
   try{navigator.clipboard.writeText(code).then(()=>done('הועתק'),()=>done('סמן והעתק'))}catch(x){done('סמן והעתק')}};
 $('#mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!isHost||!myG||myG.ph!=='lobby')return;myG.mode=b.dataset.m});
@@ -623,6 +689,8 @@ function hostTick(dt){const G=myG;const present=new Set(rosterCache.map(r=>r.pee
 // ---------- per-frame network sync ----------
 function net(dt){if(!inRoom)return;
   const live=new Map();
+  if(isHost){for(const[k,c]of conns)if(c.relay&&performance.now()-c.seen>8000){conns.delete(k);inbox.delete(k)}}
+  else if(hostConn&&hostConn.relay&&performance.now()-lastHostMsg>9000){leaveRoom();status('החיבור למארח נותק.');toast('החיבור למארח נותק');return}
   if(isHost){const now=performance.now();for(const[k,v]of inbox){if(now-v.t>6000||!conns.has(k)){inbox.delete(k);continue}if(v.pres&&typeof v.pres.nm==='string')live.set(k,v.pres)}}
   else for(const k of Object.keys(world).slice(0,9)){if(k===myPeer||!idOk(k))continue;const pr=world[k];if(pr&&typeof pr==='object'&&typeof pr.nm==='string')live.set(k,pr)}
   for(const[k,r]of rem)if(!live.has(k)){dropFighter(r.f);rem.delete(k)}
@@ -776,7 +844,7 @@ function loop(now){requestAnimationFrame(loop);const raw=Math.min(1,Math.max(0,(
     if(on){const pct=clamp(me.hp/me.st.maxHp*100,0,100);fh.querySelector('i').style.width=pct+'%';fh.querySelector('span').textContent=`${Math.ceil(Math.max(0,me.hp))} / ${me.st.maxHp}`;fh.classList.toggle('low',pct<30);
       const k=me.reloadT>0?'r'+Math.floor((1-me.reloadT/me.st.reload)*10):me.ammo+'/'+me.st.ammo;
       if(fh.dataset.k!==k){fh.dataset.k=k;fh.querySelector('.am').innerHTML=me.reloadT>0?`<div class="rl" style="width:${(1-me.reloadT/me.st.reload)*120}px"></div>`:me.ammo<=0?'<span style="color:#ff8b80;font-size:12px">ריק – R</span>':Array.from({length:Math.min(me.st.ammo,20)},(_,i)=>`<b class="${i<me.ammo?'':'e'}"></b>`).join('')}}}$('#cross').style.display=fpsOn()?'block':'none';
-  $('#lockmsg').style.display=fpsOn()&&!touchMode&&!gp&&!locked&&!ovl?'block':'none';$('#bFire').style.display=touchMode&&!gp?'block':'none';
+  $('#lockmsg').style.display=fpsOn()&&!touchMode&&!gp&&!locked&&!ovl?'block':'none';$('#bFire').style.display=$('#bFireL').style.display=touchMode&&!gp?'block':'none';
   upBullets(dt);upFx(dt);
   if(me.g.visible)visF(me);for(const r of rem.values())if(r.f.g.visible)visF(r.f);
   upCam(dt);tag(me,nick+' (אתה)',true);for(const r of rem.values())tag(r.f,r.nm,false);
