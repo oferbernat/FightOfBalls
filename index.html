@@ -1196,12 +1196,35 @@ function swing(){const s=me.st;if(swingT>0||!me.alive||stunT>0||silenceT>0||wSwa
 let vmSwing=0;const vm=new THREE.Group();scene.add(cam);cam.add(vm);
 const vmKnife=new THREE.Group();{const b=new THREE.Mesh(new THREE.BoxGeometry(.035,.09,.55),new THREE.MeshStandardMaterial({color:0xf2f6fa,metalness:.25,roughness:.35,emissive:0x5a6878}));b.position.z=-.28;vmKnife.add(b);
   const h=new THREE.Mesh(new THREE.BoxGeometry(.06,.08,.2),new THREE.MeshStandardMaterial({color:0x3a2418}));h.position.z=.08;vmKnife.add(h)}
-const vmGun=new THREE.Mesh(new THREE.BoxGeometry(.12,.14,.6),new THREE.MeshStandardMaterial({color:0x2a2233,roughness:.5}));
+// gun held by two hands; the left hand swaps the magazine while reloading
+const vmGun=new THREE.Group(),gloveMat=new THREE.MeshStandardMaterial({color:0xff8a2b,roughness:.6}),gunMat=new THREE.MeshStandardMaterial({color:0x2a2233,roughness:.5});
+const vgBody=new THREE.Mesh(new THREE.BoxGeometry(.12,.14,.6),gunMat);
+const vgGrip=new THREE.Mesh(new THREE.BoxGeometry(.08,.2,.1),gunMat);vgGrip.position.set(0,-.15,.16);vgGrip.rotation.x=-.25;
+const vgMag=new THREE.Mesh(new THREE.BoxGeometry(.07,.2,.11),new THREE.MeshStandardMaterial({color:0x5a5f6b,roughness:.4}));const MAGHOME=new THREE.Vector3(0,-.17,-.06);vgMag.position.copy(MAGHOME);
+const vgHandR=new THREE.Group();{const palm=new THREE.Mesh(new THREE.BoxGeometry(.13,.12,.15),gloveMat);vgHandR.add(palm);const thumb=new THREE.Mesh(new THREE.BoxGeometry(.04,.04,.1),gloveMat);thumb.position.set(-.07,.05,-.05);vgHandR.add(thumb);
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(.11,.11,.5),gloveMat);arm.position.set(.02,-.05,.3);arm.rotation.x=.35;vgHandR.add(arm)}vgHandR.position.set(.01,-.17,.18);
+const vgHandL=new THREE.Group();{const palm=new THREE.Mesh(new THREE.BoxGeometry(.14,.1,.16),gloveMat);vgHandL.add(palm);const arm=new THREE.Mesh(new THREE.BoxGeometry(.1,.1,.55),gloveMat);arm.position.set(-.12,-.06,.28);arm.rotation.set(.3,-.5,0);vgHandL.add(arm)}
+const LHOME=new THREE.Vector3(-.01,-.1,-.2);vgHandL.position.copy(LHOME);
+const vgNewMag=vgMag.clone();vgNewMag.visible=false;
+vmGun.add(vgBody,vgGrip,vgMag,vgHandR,vgHandL,vgNewMag);
 vm.add(vmKnife,vmGun);vm.scale.setScalar(.42);vm.position.set(.2,-.17,-.38);
-function upViewmodel(dt){const on=fpsOn();vm.visible=on;if(!on)return;vmKnife.visible=weapon===1;vmGun.visible=weapon===0;vmGun.position.set(0,0,-.1);
+const lerpV=(a,b,u)=>a.clone().lerp(b,clamp(u,0,1)),ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+function upViewmodel(dt){const on=fpsOn();vm.visible=on;if(!on)return;vmKnife.visible=weapon===1;vmGun.visible=weapon===0;
+  gloveMat.color.setHex(me.color||0xff8a2b);
   const bob=Math.hypot(me.vel.x,me.vel.z)>1&&me.onGround?Math.sin(performance.now()/90)*.012:0;vm.position.y=-.17+bob-(wSwapT>0?wSwapT*.5:0);
   vmSwing=Math.max(0,vmSwing-dt);const k=vmSwing>0?Math.sin((1-vmSwing/.22)*Math.PI):0;vmKnife.rotation.set(-.2-k*.9,.5-k*1.6,-.4+k*.6);vmKnife.position.set(-k*.25,k*.08,0);
-  vmGun.rotation.x=me.fireT>me.st.fireCd*.6?.12:0}
+  const recoil=me.fireT>me.st.fireCd*.6?1:0;
+  if(me.reloadT>0&&!me.st.pact){const p=1-me.reloadT/me.st.reload;
+    // tilt the gun, drop the old mag, fetch a new one with the left hand and push it in
+    const tilt=p<.15?p/.15:p>.85?(1-p)/.15:1;vmGun.rotation.set(-.15*tilt,.25*tilt,.55*tilt);vmGun.position.set(-.05*tilt,.04*tilt,-.1);
+    const down=new THREE.Vector3(-.15,-.75,.1),under=MAGHOME.clone().add(new THREE.Vector3(0,-.28,0));
+    if(p<.25){const u=ease(p/.25);vgMag.visible=true;vgMag.position.copy(lerpV(MAGHOME,MAGHOME.clone().add(new THREE.Vector3(0,-.6,.05)),u));vgNewMag.visible=false;vgHandL.position.copy(lerpV(LHOME,down,u))}
+    else if(p<.5){vgMag.visible=false;vgNewMag.visible=true;const u=ease((p-.25)/.25);vgHandL.position.copy(lerpV(down,under,u))}
+    else if(p<.8){vgNewMag.visible=true;const u=ease((p-.5)/.3);vgHandL.position.copy(lerpV(under,MAGHOME.clone().add(new THREE.Vector3(0,-.13,0)),u))}
+    else{vgNewMag.visible=true;const u=ease((p-.8)/.2);vgHandL.position.copy(lerpV(MAGHOME.clone().add(new THREE.Vector3(0,-.13,0)),LHOME,u))}
+    if(vgNewMag.visible){const hp=vgHandL.position.clone();vgNewMag.position.set(hp.x,hp.y+.13,hp.z+.0)}
+    vgHandL.rotation.set(-.3*tilt,0,0)}
+  else{vmGun.rotation.set(recoil*.12,0,0);vmGun.position.set(0,0,-.1+recoil*.03);vgMag.visible=true;vgMag.position.copy(MAGHOME);vgNewMag.visible=false;vgHandL.position.copy(LHOME);vgHandL.rotation.set(0,0,0)}}
 // ---------- gamepad ----------
 let gp=null,gpPrev=[],gpWas=false,pickSel=0,stickNav=0;
 function pollPad(){gp=null;let pads=[];try{pads=navigator.getGamepads?navigator.getGamepads():[]}catch(e){}
