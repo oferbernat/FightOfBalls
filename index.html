@@ -89,6 +89,9 @@ body.rp #mycards,body.rp #hud{visibility:hidden}
 .note{font-size:13px;opacity:.65;margin:0;max-width:540px}
 .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .or{opacity:.5;font-size:13px}
+.card .ci{width:34px;height:34px;display:block;margin-bottom:6px;color:#b0603a;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card.dm{background:linear-gradient(160deg,#3d1456,#1a0826);color:#f3e6ff;box-shadow:0 6px 0 #10041a,0 0 22px #9b4dff77}.card.dm .ci{color:#d6a6ff}.card.dm .g{color:#b9ff9e}.card.dm .r{color:#ffa0ad}.card .dmt{display:block;font-size:11px;font-weight:800;color:#c48bff;margin-bottom:2px}
+#mycards span{display:inline-flex;align-items:center;gap:4px}#mycards .mi{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#mycards .dmc{background:#3d1456cc;color:#e8d2ff}
 .card{width:200px;border:0;border-radius:16px;background:var(--sand);color:var(--dark);padding:16px 14px;text-align:start;box-shadow:0 6px 0 #b59c6c;transition:transform .12s}
 .card:hover,.card:focus-visible,.card.sel{transform:translateY(-6px);outline:3px solid var(--me)}
 .card h3{font-size:22px;margin-bottom:6px}.card p{margin:0 0 8px;font-size:14px}
@@ -299,7 +302,7 @@ const TEAM_SPAWNS={A:[[-15,0],[-14,-13.5],[-15,12],[-17,6]],B:[[15,0],[14,13.5],
 const PAL=[0xff8a2b,0x3aa0ff,0x4cc06a,0xe0508a,0xf2d03b,0x9a6bff,0x2fd3c8,0xff5a4a];
 const CPAL=PAL.map(c=>'#'+c.toString(16).padStart(6,'0'));
 const TEAMNAME={A:'הכתומים',B:'הכחולים'},TEAMCI={A:0,B:1};
-const BASE={maxHp:100,dmg:22,fireCd:.28,ammo:3,reload:1.4,bSpeed:32,bSize:.22,bounces:0,shots:1,spread:0,homing:0,explode:0,lifesteal:0,speed:9,jumps:1,blockCd:4,knock:5,grav:7,ghost:0,blockDur:.38,regen:0,jumpV:12,grow:0,accel:0,trick:0,timed:0,burst:1,poison:0,slow:0,stun:0,tele:0,blockReload:0,dash:0,shock:0,frost:0,bombs:0,empower:0,phoenix:0,saw:0,sneaky:0,split:0,implode:0,pact:0,scav:0,blood:0,selfSafe:0};
+const BASE={maxHp:100,dmg:22,fireCd:.28,ammo:3,reload:1.4,bSpeed:32,bSize:.22,bounces:0,shots:1,spread:0,homing:0,explode:0,lifesteal:0,speed:9,jumps:1,blockCd:4,knock:5,grav:7,ghost:0,blockDur:.38,regen:0,jumpV:12,grow:0,accel:0,trick:0,timed:0,burst:1,poison:0,slow:0,stun:0,tele:0,blockReload:0,dash:0,shock:0,frost:0,bombs:0,empower:0,phoenix:0,saw:0,sneaky:0,split:0,implode:0,pact:0,scav:0,blood:0,selfSafe:0,echo:0,healField:0,overpower:0,radar:0,silence:0,staticF:0,nova:0,abyss:0,borrow:0,wrath:0,curse:0,ghostBlk:0,drain:0};
 const WHITE=new THREE.Color(0xffffff);
 function makeFighter(){
   const g=new THREE.Group();
@@ -379,8 +382,57 @@ const CARDS=[
  {n:'טעם של דם',d:'אחרי פגיעה אתה רץ מהר יותר.',f:s=>{s.blood=1;s.dmg*=1.05},p:['+40% מהירות ל־2 שניות אחרי פגיעה'],m:[]},
  {n:'ירייה מהירה',d:'כדורים מהירים במיוחד.',f:s=>{s.bSpeed*=1.5;s.reload*=.9},p:['+50% מהירות כדור','-10% זמן טעינה'],m:[]},
  {n:'חסינות עצמית',d:'הכדורים והפיצוצים שלך לא פוגעים בך. ההדף עדיין מעיף, אז אפשר לקפוץ על פיצוצים.',f:s=>{s.selfSafe=1},p:['בלי נזק עצמי'],m:[]},
+ {n:'הגנה',d:'יותר חיים, והחסימה חוזרת מהר יותר.',f:s=>{s.maxHp*=1.3;s.blockCd*=.7},p:['+30% חיים','-30% המתנה לחסימה'],m:[]},
+ {n:'הד',d:'כל חסימה מופעלת פעמיים ברצף, עם כל הכוחות שלה.',f:s=>{s.echo+=1},p:['חסימה כפולה בחינם'],m:[]},
+ {n:'שדה ריפוי',d:'החסימה מרפאת אותך.',f:s=>{s.healField+=1},p:['חסימה = +25 חיים'],m:[]},
+ {n:'עוצמה',d:'החסימה מכה את כל מי שקרוב לפי החיים שלך.',f:s=>{s.overpower+=1;s.blockCd*=1.1},p:['חסימה = נזק של 25% מהחיים המקסימליים שלך ברדיוס 5.5'],m:['+10% המתנה לחסימה']},
+ {n:'ירי מכ״ם',d:'החסימה יורה כדור מתביית על כל יריב.',f:s=>{s.radar+=1},p:['חסימה = כדור מתביית לכל יריב'],m:[]},
+ {n:'השתקה',d:'החסימה משתיקה את מי שסביבך: הם לא יכולים לירות או לחסום.',f:s=>{s.silence+=1;s.blockCd*=1.15},p:['השתקה של 2 שניות ברדיוס 6'],m:['+15% המתנה לחסימה']},
+ {n:'שדה סטטי',d:'החסימה משחררת גל חשמל רחב.',f:s=>{s.staticF+=1},p:['חסימה = 18 נזק והאטה ברדיוס 7'],m:[]},
+ {n:'סופרנובה',d:'החסימה שואבת את כולם אליך ופוגעת בהם.',f:s=>{s.nova+=1;s.blockCd*=1.2},p:['חסימה = שאיבה ונזק ברדיוס 10'],m:['+20% המתנה לחסימה']},
+ {n:'שעון התהום',dm:1,d:'15 השניות הראשונות של כל סבב בלי חסימה. אחר כך 30 שניות של חסימה בלי הגבלה.',f:s=>{s.abyss=1},p:['30 שניות חסימה בלי המתנה'],m:['אין חסימה ב־15 השניות הראשונות']},
+ {n:'כוח שאול',dm:1,d:'כוח מטורף בתחילת הסבב, ואז חולשה.',f:s=>{s.borrow=1},p:['20 השניות הראשונות: נזק ×2 וירי מהיר'],m:['אחר כך: חצי נזק']},
+ {n:'זעם',dm:1,d:'ככל שיש לך פחות חיים, אתה מכה חזק יותר.',f:s=>{s.wrath+=1;s.maxHp*=.8},p:['עד נזק ×2.5 כשאתה כמעט מת'],m:['-20% חיים']},
+ {n:'נשמה ארורה',dm:1,d:'כשאתה מת אתה מתפוצץ ולוקח איתך את מי שקרוב.',f:s=>{s.curse+=1;s.maxHp*=.85},p:['פיצוץ ענק של 60 נזק כשאתה מת'],m:['-15% חיים']},
+ {n:'רוח אופל',dm:1,d:'החסימה הופכת אותך לבלתי נראה ל־2.5 שניות.',f:s=>{s.ghostBlk=1;s.maxHp*=.65},p:['בלתי נראה אחרי חסימה'],m:['-35% חיים']},
+ {n:'ברית דם',dm:1,d:'מוצץ חיים בכל פגיעה, אבל הדם שלך נוזל כל הזמן.',f:s=>{s.lifesteal+=.8;s.drain+=3},p:['80% מהנזק חוזר כחיים'],m:['מאבד 3 חיים בשנייה בסבב']},
+ {n:'דם תמורת כוח',dm:1,d:'נזק עצום, אבל אתה מדמם לאט.',f:s=>{s.dmg*=1.6;s.drain+=1.5},p:['+60% נזק'],m:['מאבד 1.5 חיים בשנייה בסבב']},
  {n:'כדורי באולינג',d:'כדורים כבדים שמעיפים ומקפצים.',f:s=>{s.bSize*=1.4;s.knock*=1.8;s.bounces+=1;s.bSpeed*=.9},p:['הדף ×1.8','+1 קפיצה לכדור'],m:['-10% מהירות כדור']},
 ];
+const ICONS={bullet:'<path d="M5 19l9-9 3-1-1 3-9 9z"/><path d="M14 10l3 3"/>',big:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',reload:'<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/>',
+ boot:'<path d="M4 17h12l4-3-3-2-3 1-2-6H6z"/><path d="M1 8h5M1 12h3"/>',spread:'<path d="M3 12h6M9 12l10-6M9 12h11M9 12l10 6"/>',glass:'<path d="M7 3h10l-2 8a3 3 0 0 1-6 0z"/><path d="M12 14v6M8 20h8"/>',
+ shield:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/>',bounce:'<path d="M3 18l6-10 6 10 6-10"/>',target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>',
+ boom:'<path d="M12 2l2 6 6-2-3 5 5 3-6 1 1 6-5-4-4 5v-6l-6-1 5-3-3-6 6 3z"/>',drop:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>',mag:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M7 8h10M7 13h10"/>',
+ cross:'<circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/>',saw:'<circle cx="12" cy="12" r="4"/><path d="M12 2l2 4M22 12l-4 2M12 22l-2-4M2 12l4-2M19 5l-3 3M19 19l-3-3M5 19l3-3M5 5l3 3"/>',
+ mg:'<path d="M3 7h12M3 12h16M3 17h12"/>',knock:'<path d="M3 12h11"/><path d="M10 7l6 5-6 5"/><path d="M19 5v14"/>',bolt:'<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>',
+ weight:'<path d="M6 8h12l2 12H4z"/><circle cx="12" cy="5" r="2"/>',grenade:'<circle cx="12" cy="14" r="6"/><path d="M12 8V5h3M15 5l3-2"/>',ghost:'<path d="M6 20V10a6 6 0 0 1 12 0v10l-3-2-3 2-3-2z"/><path d="M10 11h.01M14 11h.01"/>',
+ double:'<circle cx="8" cy="12" r="3.5"/><circle cx="16" cy="12" r="3.5"/>',longshield:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M12 8v4l3 2"/>',plus:'<path d="M12 5v14M5 12h14"/>',
+ spring:'<path d="M6 21h12M8 18l8-2-8-2 8-2-8-2 8-2"/><path d="M12 6V3"/>',heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+ shotgun:'<path d="M3 12h5M8 12l11-6M8 12h12M8 12l11 6M8 12l9-9M8 12l9 9"/>',rocket:'<path d="M5 19c1-4 3-7 7-11l4-4 4 4-4 4c-4 4-7 6-11 7z"/><path d="M14 10l-4 4M5 19l-2 2"/>',
+ magnet:'<path d="M6 4v8a6 6 0 0 0 12 0V4"/><path d="M6 8h4M14 8h4"/>',ball:'<circle cx="12" cy="12" r="8"/><path d="M10 8h.01M14 8h.01M12 11h.01"/>',grow:'<path d="M4 20l6-6M20 4l-6 6M4 20v-5M4 20h5M20 4v5M20 4h-5"/>',
+ flame:'<path d="M12 3c3 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-6 0 3 1 4 3 4 0-4-1-6 0-9z"/>',star:'<path d="M12 3l2.6 5.6 6 .7-4.5 4 1.3 6-5.4-3-5.4 3 1.3-6-4.5-4 6-.7z"/>',zig:'<path d="M3 6l6 6-6 6M9 6l6 6-6 6M15 6l6 6-6 6"/>',
+ clock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',dots:'<circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/>',
+ skull:'<path d="M5 11a7 7 0 0 1 14 0v4l-2 1v3H7v-3l-2-1z"/><path d="M9 12h.01M15 12h.01M11 19v-2M13 19v-2"/>',snow:'<path d="M12 2v20M3.5 7l17 10M3.5 17l17-10"/><path d="M9 4l3 2 3-2M9 20l3-2 3 2"/>',
+ eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',swirl:'<path d="M12 12a3 3 0 1 1 3 3 6 6 0 1 1-6-6 9 9 0 1 1 9 9"/>',
+ shieldup:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M12 16V9M9 12l3-3 3 3"/>',dash:'<path d="M3 12h13M12 7l5 5-5 5M20 6v12"/>',
+ rings:'<circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="10"/>',bomb:'<circle cx="11" cy="14" r="6"/><path d="M15 9l3-3M18 3v2M21 6h-2"/>',
+ up:'<path d="M12 20V6M6 12l6-6 6 6"/><path d="M5 21h14"/>',eyeoff:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><path d="M3 3l18 18"/>',
+ fork:'<path d="M12 21v-7M12 14l-6-6M12 14l6-6M6 8V3M18 8V3"/>',inward:'<path d="M3 3l6 6M21 3l-6 6M3 21l6-6M21 21l-6-6"/><circle cx="12" cy="12" r="2"/>',
+ recycle:'<path d="M7 19H4l3-5M17 19h3l-3-5M12 4l-2 3h4z"/><path d="M8 9l-3 5M16 9l3 5M7 19h10"/>',arrow:'<path d="M3 12h15M13 6l6 6-6 6"/>',
+ shieldok:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>',echo:'<circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/>',
+ radar:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/>',mute:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/>',
+ static:'<path d="M2 12h3l2-5 3 10 3-10 2 5h7"/>',nova:'<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3"/>',
+ hourglass:'<path d="M6 3h12M6 21h12M7 3c0 6 10 6 10 9s-10 3-10 9M17 3c0 6-10 6-10 9s10 3 10 9"/>',crown:'<path d="M3 18l2-10 5 5 2-7 2 7 5-5 2 10z"/>',pent:'<path d="M12 3l2.6 7.6H22l-6.2 4.6 2.4 7.6L12 18.2l-6.2 4.6 2.4-7.6L2 10.6h7.4z"/>'};
+const ICONMAP={'כדורים ענקיים':'big','טעינה מהירה':'reload','רגליים קלות':'boot','רסס':'spread','תותח זכוכית':'glass','שריון':'shield','מקפצים':'bounce','טיל מונחה':'target','פיצוץ':'boom','ערפד':'drop',
+ 'מחסנית כפולה':'mag','צלף':'cross','מגן זריז':'shieldup','מקלע':'mg','הדף':'knock','אצבע קלה':'bolt','אגרוף כבד':'weight','רימון':'grenade','כדור רפאים':'ghost','כפיל':'double','מגן ארוך':'longshield',
+ 'ריפוי עצמי':'plus','קפיץ':'spring','לב גדול':'heart','צרור':'shotgun','רקטה':'rocket','אדרנלין':'bolt','מגנט':'magnet','טעינה טקטית':'reload','גדילה':'grow','מאיץ':'flame','טריקסטר':'star','מהומה':'zig',
+ 'פיצוץ מתוזמן':'clock','פרץ':'dots','רעל':'skull','כדורי קרח':'snow','סנוור':'eye','טלפורט':'swirl','מגן טוען':'mag','הסתערות':'dash','גל הלם':'rings','הקפאה':'snow','פצצות':'bomb','העצמה':'up',
+ 'עוף החול':'flame','מסור':'saw','חמקן':'eyeoff','פיצול':'fork','קריסה':'inward','הסכם שטני':'pent','נבלה':'recycle','טעם של דם':'drop','ירייה מהירה':'arrow','חסינות עצמית':'shieldok','כדורי באולינג':'ball',
+ 'הגנה':'shield','הד':'echo','שדה ריפוי':'plus','עוצמה':'crown','ירי מכ״ם':'radar','השתקה':'mute','שדה סטטי':'static','סופרנובה':'nova','שעון התהום':'hourglass','כוח שאול':'bolt','זעם':'flame',
+ 'נשמה ארורה':'skull','רוח אופל':'ghost','ברית דם':'drop','דם תמורת כוח':'weight'};
+CARDS.forEach(c=>{c.i=ICONMAP[c.n]||'star';if(c.n==='הסכם שטני')c.dm=1});
+const cardIcon=(c,cls)=>`<svg class="${cls}" viewBox="0 0 24 24">${ICONS[c.i]||ICONS.star}</svg>`;
+
 function applyCard(i){CARDS[i].f(me.st);const s=me.st;s.fireCd=Math.max(.06,s.fireCd);s.reload=Math.max(.25,s.reload);s.maxHp=Math.max(20,Math.round(s.maxHp));s.blockCd=Math.max(.8,s.blockCd);s.ammo=clamp(Math.round(s.ammo),1,30);s.blockDur=Math.min(1.5,s.blockDur);s.regen=Math.min(30,s.regen);s.jumpV=Math.min(22,s.jumpV);s.burst=Math.min(6,s.burst);s.split=Math.min(3,s.split);s.timed=Math.min(3,s.timed);s.bounces=Math.min(25,s.bounces);s.shots=Math.min(12,s.shots);s.stun=Math.min(1.2,s.stun);me.cards.push(i);me.hp=s.maxHp;me.ammo=s.ammo}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 
@@ -572,7 +624,7 @@ function spawnVolley(owner,mat,o,v,prm,mine){const n=prm.n;
     const m=new THREE.Mesh(bGeo,prm.lf?bombMat:mat);m.scale.setScalar(prm.r);m.position.copy(o);scene.add(m);
     bullets.push({id:++bulletSeq,m,mat,p:o.clone(),v:vv,o:owner,mine,gh:prm.gh,dmg:prm.d,r:prm.r,b:prm.b,hom:prm.h,ex:prm.e,grav:prm.g,knock:prm.k,life:prm.lf||4,lf:prm.lf,
       age:0,gr:prm.gr,ac:prm.ac,tr:prm.tr,tm:prm.tm,tmT:.45,sx:prm.sx,sn:prm.sn&&!mine,im:prm.im})}}
-const myPrm=()=>{const s=me.st;return{gh:s.ghost?1:0,d:r2(s.dmg),r:r2(s.bSize),b:s.bounces,h:r2(s.homing),e:s.explode,g:r2(s.grav),k:r2(s.knock),n:s.shots,sp:r2(s.spread),
+const myPrm=()=>{const s=me.st;return{gh:s.ghost?1:0,d:r2(s.dmg*dmgMul()),r:r2(s.bSize),b:s.bounces,h:r2(s.homing),e:s.explode,g:r2(s.grav),k:r2(s.knock),n:s.shots,sp:r2(s.spread),
   gr:r2(s.grow),ac:r2(s.accel),tr:r2(s.trick),tm:s.timed,sx:s.split,sn:s.sneaky?1:0,im:s.implode?1:0,lf:0}};
 function cleanPrm(p){p=p&&typeof p==='object'?p:{};return{gh:p.gh?1:0,d:clamp(num(p.d,20),0,600),r:clamp(num(p.r,.22),.05,1.5),b:clamp(num(p.b,0)|0,0,25),h:clamp(num(p.h,0),0,10),
   e:clamp(num(p.e,0)|0,0,5),g:clamp(num(p.g,7),0,60),k:clamp(num(p.k,5),0,40),n:clamp(num(p.n,1)|0,1,12),sp:clamp(num(p.sp,0),0,.6),
@@ -590,10 +642,10 @@ function gunOrigin(){const o=me.pos.clone();if(fpsOn()){o.y+=eyeH;o.addScaledVec
 function fireRaw(o,v,prm,mat){spawnVolley(myPeer,mat||me.bm,o,v,prm,true);sendEvent({t:'f',d:{p:[r2(o.x),r2(o.y),r2(o.z)],v:[r2(v.x),r2(v.y),r2(v.z)],bp:prm}})}
 function volley(){const f=me,prm=myPrm();if(nextEmp){prm.d=r2(prm.d*2);prm.r=Math.min(1.5,r2(prm.r*1.5));nextEmp=false}
   fireRaw(gunOrigin(),f.aim.clone().multiplyScalar(f.st.bSpeed),prm);f.vel.addScaledVector(f.aim.clone().setY(0),-1.2);snd('shoot',{p:prm.r})}
-function tryFire(){const f=me;if(f.fireT>0||f.reloadT>0||!f.alive||stunT>0||burstLeft>0)return;
-  if(f.st.pact){f.fireT=f.st.fireCd;volley();burstLeft=f.st.burst-1;burstT=.07;if(damageOn()){if(f.hp<=4){f.hp=0;burstLeft=0;die()}else f.hp-=4}return}
+function tryFire(){const f=me;if(f.fireT>0||f.reloadT>0||!f.alive||stunT>0||silenceT>0||burstLeft>0)return;const fcd=f.st.fireCd*(borrowOn()?.66:1);
+  if(f.st.pact){f.fireT=fcd;volley();burstLeft=f.st.burst-1;burstT=.07;if(damageOn()){if(f.hp<=4){f.hp=0;burstLeft=0;die()}else f.hp-=4}return}
   if(f.ammo<=0){snd('click');f.fireT=.25;flashHint=1.2;return}
-  f.fireT=f.st.fireCd;f.ammo--;volley();burstLeft=f.st.burst-1;burstT=.07}
+  f.fireT=fcd;f.ammo--;volley();burstLeft=f.st.burst-1;burstT=.07}
 function startReload(){const f=me;if(f.st.pact||f.reloadT>0||f.ammo>=f.st.ammo||!f.alive)return;f.reloadT=f.st.reload;snd('reload')}
 function ring(p,R,c,send){if(!replaying&&inRoom)REV.push({t:performance.now(),k:'r',p:p.clone(),R,c});const m=new THREE.Mesh(bGeo,new THREE.MeshBasicMaterial({color:c,transparent:true,depthWrite:false}));m.position.copy(p);m.scale.setScalar(.3);scene.add(m);fx.push({m,k:'ex',life:.3,R});
   if(send)sendEvent({t:'x',d:{p:[r2(p.x),r2(p.y),r2(p.z)],R,c}})}
@@ -601,6 +653,7 @@ function hurtMe(dmg,from,quiet){if(!damageOn()||!me.alive||me.blockT>0)return;me
   if(!quiet){me.flash=.15;sendEvent({t:'h',d:{s:from,d:Math.round(dmg)}});snd('hurt');shake(.25)}
   if(me.hp<=0)die()}
 function die(){if(!me.alive)return;{const c=me.pos.clone();c.y+=.8;
+    if(me.st.curse&&g&&g.ph==='fight'&&phoenixLeft<=0){ring(c,6.5,0x9b4dff,true);snd('boom',{v:1.3});shake(.8);for(const[k,r]of rem){if(!r.f.alive)continue;const d=r.f.pos.distanceTo(me.pos);if(d<6.5)sendDmg(k,60*me.st.curse*(1-d/13),r.f.pos.clone().sub(me.pos),16)}}
     if(phoenixLeft>0){phoenixLeft--;me.hp=me.st.maxHp*.7;poisons=[];burst(c,0xffc94d,30,9);ring(c,4,0xffc94d,true);snd('phoenix');toast('עוף החול! קמת לתחייה');return}
     me.alive=false;me.g.visible=false;if(g.ph==='lobby')lobbyDeadT=1.5;else myDead=g.ep;burst(c,me.color,34,11);shake(.6);snd('death')}}
 function knockMe(dir,k){const d=dir.clone().setY(0);if(d.lengthSq()<1e-6)return;me.vel.addScaledVector(d.normalize(),k);me.vel.y+=2.5}
@@ -609,8 +662,8 @@ function explode(b,R,mul){R=R||3*b.ex;mul=mul||.6;ring(b.p,R,b.im?0x9a6bff:0xffb
   if(b.mine&&me.alive&&me.g.visible){const c=me.pos.clone();c.y+=hitY(me);const d=c.distanceTo(b.p);if(d<R){knockMe(b.im?b.p.clone().sub(c):c.clone().sub(b.p),b.knock);if(!me.st.selfSafe)hurtMe(dm*mul*(1-d/(2*R)),'self')}}
   if(b.mine)for(const[k,r]of rem){if(!r.f.alive||r.f.blockT>0)continue;const c=r.f.pos.clone();c.y+=hitY(r.f);const d=c.distanceTo(b.p);
     if(d<R){const dir=c.sub(b.p);sendDmg(k,dm*mul*(1-d/(2*R)),dir,b.im?-b.knock*1.5:b.knock)}}}
-function sendDmg(victim,dmg,dir,k){const s=me.st;let d=dmg,pz=0;if(s.poison){pz=dmg*s.poison;d=dmg*.4}
-  sendEvent({t:'d',d:{v:victim,d:Math.round(d),x:r2(dir.x),z:r2(dir.z),k:r2(k),pz:Math.round(pz),sl:r2(s.slow*1.5),st:r2(s.stun)}});
+function sendDmg(victim,dmg,dir,k,ex){const s=me.st;let d=dmg,pz=0;if(s.poison){pz=dmg*s.poison;d=dmg*.4}
+  sendEvent({t:'d',d:{v:victim,d:Math.round(d),x:r2(dir.x),z:r2(dir.z),k:r2(k),pz:Math.round(pz),sl:r2(Math.max(s.slow*1.5,(ex&&ex.sl)||0)),st:r2(s.stun),si:r2((ex&&ex.si)||0)}});
   if(s.scav&&!s.pact&&me.ammo<s.ammo&&me.reloadT<=0)me.ammo++;if(s.blood)bloodT=2}
 const curDmg=b=>b.dmg*(1+b.gr*b.age);
 function targets(){const t=[];if(me.alive&&me.g.visible)t.push({peer:myPeer,f:me,isMe:true});
@@ -647,7 +700,16 @@ function upFx(dt){for(let i=fx.length-1;i>=0;i--){const e=fx[i];e.life-=dt;
   if(e.life<=0){scene.remove(e.m);if(e.k==='ex')e.m.material.dispose();fx.splice(i,1)}}}
 // ---------- block powers ----------
 function enemiesNear(R){const out=[];for(const[k,r]of rem){if(!r.f.alive)continue;const d=r.f.pos.distanceTo(me.pos);if(d<R)out.push([k,r,d])}return out}
-function doBlock(){const s=me.st;me.blockT=s.blockDur;me.blockCd=s.blockCd;snd('block');const c=me.pos.clone();c.y+=.8;
+function doBlock(echo){const s=me.st;me.blockT=s.blockDur;if(!echo)me.blockCd=abyssFree()?.2:s.blockCd;snd('block');const c=me.pos.clone();c.y+=.8;
+  if(s.echo&&!echo)setTimeout(()=>{if(inRoom&&me.alive&&me.g.visible)doBlock(true)},350);
+  if(s.healField){me.hp=Math.min(s.maxHp,me.hp+25*s.healField);ring(c,2.5,0x5fff9a,true)}
+  if(s.ghostBlk){invisT=2.5}
+  if(s.overpower&&damageOn()){ring(c,5.5,0xffd23a,true);for(const[k,r]of enemiesNear(5.5))sendDmg(k,s.maxHp*.25*s.overpower,r.f.pos.clone().sub(me.pos),10)}
+  if(s.silence&&damageOn()){ring(c,6,0x8a8aa8,true);for(const[k,r]of enemiesNear(6))sendDmg(k,0,r.f.pos.clone().sub(me.pos),2,{si:2*s.silence})}
+  if(s.staticF&&damageOn()){snd('shock');ring(c,7,0x6ad8ff,true);for(const[k,r]of enemiesNear(7))sendDmg(k,18*s.staticF,r.f.pos.clone().sub(me.pos),4,{sl:1.5})}
+  if(s.nova&&damageOn()){snd('shock');ring(c,10,0xb06aff,true);for(const[k,r]of enemiesNear(10))sendDmg(k,15*s.nova,me.pos.clone().sub(r.f.pos),20)}
+  if(s.radar){for(const[k,r]of rem){if(!r.f.alive||sameTeam(k,myPeer))continue;const o=me.pos.clone().add(V(0,1.3,0));const d=r.f.pos.clone().add(V(0,.8,0)).sub(o).normalize();
+    for(let i=0;i<s.radar;i++)fireRaw(o.clone(),d.clone().multiplyScalar(Math.max(18,s.bSpeed*.8)),{...myPrm(),h:3,n:1,sp:0,sx:0,tm:0,b:0})}}
   if(s.blockReload&&!s.pact){me.ammo=s.ammo;me.reloadT=0}
   if(s.empower)nextEmp=true;
   if(s.dash){snd('dash');const d=me.aim.clone().setY(0);if(d.lengthSq()>.01)me.vel.addScaledVector(d.normalize(),20*s.dash);me.vel.y+=3}
@@ -658,8 +720,15 @@ function doBlock(){const s=me.st;me.blockT=s.blockDur;me.blockCd=s.blockCd;snd('
   if(s.frost&&damageOn()){snd('frost');ring(c,6,0x8fd8ff,true);for(const[k,r]of enemiesNear(6)){const sv=me.st.slow;me.st.slow+=1.5*s.frost;sendDmg(k,8,r.f.pos.clone().sub(me.pos),2);me.st.slow=sv}}
   if(s.bombs){snd('bombs');const n=3*s.bombs;for(let i=0;i<n;i++){const a=i/n*Math.PI*2;const o=me.pos.clone().add(V(0,1.2,0));
     fireRaw(o,V(Math.cos(a)*6,7,Math.sin(a)*6),{...myPrm(),d:28,r:.35,b:0,h:0,e:1,g:25,k:8,n:1,sp:0,gh:0,gr:0,ac:0,tr:0,tm:0,sx:0,sn:0,im:0,lf:1.2})}}}
+let fightT0=0,silenceT=0,invisT=0;
+const roundT=()=>g&&g.ph==='fight'?(performance.now()-fightT0)/1000:-1;
+const abyssLocked=()=>!!(me.st.abyss&&roundT()>=0&&roundT()<15);
+const abyssFree=()=>!!(me.st.abyss&&roundT()>=15&&roundT()<45);
+const borrowOn=()=>!!(me.st.borrow&&roundT()>=0&&roundT()<20);
+function dmgMul(){const s=me.st;let m=1;if(s.wrath)m*=Math.min(2.5,1+1.5*s.wrath*(1-clamp(me.hp/s.maxHp,0,1)));if(s.borrow&&roundT()>=0)m*=borrowOn()?2:.5;return m}
 // per-frame effects on me
-function upEffects(dt){slowT-=dt;stunT-=dt;bloodT-=dt;
+function upEffects(dt){slowT-=dt;stunT-=dt;bloodT-=dt;silenceT-=dt;invisT-=dt;
+  if(me.st.drain&&g&&g.ph==='fight'&&playing()&&me.alive)hurtMe(me.st.drain*dt,'self',true);
   for(let i=poisons.length-1;i>=0;i--){const p=poisons[i];const t=Math.min(dt,p.t);p.t-=dt;hurtMe(p.dps*t,p.from,true);if(p.t<=0)poisons.splice(i,1)}
   if(me.st.saw&&me.alive&&me.g.visible){sawT-=dt;if(sawT<=0){sawT=.25;if(damageOn())for(const[k,r]of enemiesNear(3.3))sendDmg(k,6*me.st.saw,r.f.pos.clone().sub(me.pos),1.5)}}
   if(burstLeft>0&&me.alive){burstT-=dt;if(burstT<=0){burstT=.07;burstLeft--;volley()}}}
@@ -803,10 +872,10 @@ function clientRecv(m){if(!m||typeof m!=='object')return;
 function handleEvent(m){if(!idOk(m.o)||m.o===myPeer||!m.d||typeof m.d!=='object')return;const r=rem.get(m.o);
   if(m.t==='f'){if(!r||!r.f.alive)return;const pp=cleanPrm(m.d.bp),op=va(m.d.p);spawnVolley(m.o,r.f.bm,op,va(m.d.v).clampLength(0,150),pp,false);snd('shootR',{at:op,p:pp.r,v:.75})}
   else if(m.t==='d'){if(m.d.v!==myPeer||!me.alive||!damageOn()||me.blockT>0)return;knockMe(V(num(m.d.x),0,num(m.d.z)),clamp(num(m.d.k,5),-60,60));hurtMe(clamp(num(m.d.d,0),0,600),m.o);
-    const pz=clamp(num(m.d.pz,0),0,2000);if(pz>0&&me.alive)poisons.push({dps:pz/3,t:3,from:m.o});slowT=Math.max(slowT,clamp(num(m.d.sl,0),0,8));stunT=Math.max(stunT,clamp(num(m.d.st,0),0,1.5))}
+    const pz=clamp(num(m.d.pz,0),0,2000);if(pz>0&&me.alive)poisons.push({dps:pz/3,t:3,from:m.o});slowT=Math.max(slowT,clamp(num(m.d.sl,0),0,8));stunT=Math.max(stunT,clamp(num(m.d.st,0),0,1.5));silenceT=Math.max(silenceT,clamp(num(m.d.si,0),0,5))}
   else if(m.t==='x'){ring(va(m.d.p),clamp(num(m.d.R,2),.5,8),clamp(num(m.d.c,0xffffff)|0,0,0xffffff),false)}
   else if(m.t==='h'){if(m.d.s===myPeer&&me.st.lifesteal&&me.alive)me.hp=Math.min(me.st.maxHp,me.hp+clamp(num(m.d.d,0),0,500)*me.st.lifesteal)}}
-function myPres(){return{rs:skipEp,cr:me.crouch?1:0,sw:me.st.saw?1:0,ld:lobbyDeadT>0?1:0,nm:nick,jt,tm:myTeam,sp:spectating()?1:0,p:[r2(me.pos.x),r2(me.pos.y),r2(me.pos.z)],v:[r2(me.vel.x),r2(me.vel.y),r2(me.vel.z)],a:[r2(me.aim.x),r2(me.aim.y),r2(me.aim.z)],
+function myPres(){return{iv:invisT>0?1:0,rs:skipEp,cr:me.crouch?1:0,sw:me.st.saw?1:0,ld:lobbyDeadT>0?1:0,nm:nick,jt,tm:myTeam,sp:spectating()?1:0,p:[r2(me.pos.x),r2(me.pos.y),r2(me.pos.z)],v:[r2(me.vel.x),r2(me.vel.y),r2(me.vel.z)],a:[r2(me.aim.x),r2(me.aim.y),r2(me.aim.z)],
   hp:Math.max(0,Math.round(me.hp)),mh:me.st.maxHp,am:me.ammo,ma:me.st.ammo,rl:me.reloadT>0?1:0,bl:me.blockT>0?1:0,dead:myDead,pick:pickedEp,vote:votedEp}}
 function sendState(){if(!inRoom||!myPeer)return;
   stTick++;const busy=t=>{const dc=t&&t.dataChannel;return!!(dc&&dc.bufferedAmount>32768)};const relayBusy=()=>relays.some(r=>r.buffered&&r.buffered()>32768);
@@ -898,7 +967,7 @@ function onPhase(){if(!g)return;if(g.map!==curMap){buildMap(g.map);clearBullets(
       spawnAt(s);me.g.visible=true}else{me.g.visible=false;me.alive=false}
     showBig(`סבב ${g.r} · ${MAPS[g.map].n}`,1.4)}
   if(g.ph!==lastPh){const prev=lastPh;lastPh=g.ph;if(g.ph==='roundEnd')killT=performance.now();if(replay&&g.ph!=='pick'&&g.ph!=='replay')stopReplay();
-    if(g.ph==='fight'){showBig('קדימה!',.6);snd('go')}
+    if(g.ph==='fight'){showBig('קדימה!',.6);snd('go');fightT0=performance.now()}
     if(g.ph==='roundEnd'){showBig(g.win?winText(g.win)+' בסבב!':'תיקו! כולם נפסלו',1.7);if(g.win&&(g.win===myPeer||g.win===g.tm[myPeer]))snd('roundWin');else if(playing())snd('roundLose')}
     if(g.ph==='lobby'){myDead=null;if(!me.alive||!me.g.visible){spawnAt(SPAWNS[Math.random()*SPAWNS.length|0]);me.g.visible=true}if(prev&&prev!=='lobby')resetStats()}
     if(g.ph==='setEnd'){const k=teamsMode()?g.tm[myPeer]:myPeer;const top=Math.max(0,...Object.values(g.sc));snd(top>0&&(g.sc[k]||0)===top?'setWin':'setEnd')}}}
@@ -913,7 +982,7 @@ function ui(dt){
   const lob=inRoom&&(!g||g.ph==='lobby');$('#lobby').classList.toggle('on',lob);
   const amLoser=inRoom&&g&&g.ph==='pick'&&g.lo.includes(myPeer)&&pickedEp!==g.ep;
   if(amLoser&&offerEp!==g.ep){offerEp=g.ep;{const pool=CARDS.map((_,i)=>i).filter(i=>!seenOffer.includes(i));offer=shuffle(pool.length>=3?pool:CARDS.map((_,i)=>i)).slice(0,3);seenOffer=seenOffer.concat(offer).slice(-12)}
-    pickSel=0;$('#cards').innerHTML=offer.map((ci,i)=>{const c=CARDS[ci];return`<button class="card" data-i="${i}"><span class="k">${i+1}</span><h3>${c.n}</h3><p>${c.d}</p><ul>${c.p.map(x=>`<li class="g">+ ${x}</li>`).join('')}${c.m.map(x=>`<li class="r">− ${x}</li>`).join('')}</ul></button>`}).join('')}
+    pickSel=0;$('#cards').innerHTML=offer.map((ci,i)=>{const c=CARDS[ci];return`<button class="card${c.dm?' dm':''}" data-i="${i}"><span class="k">${i+1}</span>${cardIcon(c,'ci')}${c.dm?'<span class="dmt">קלף שטני</span>':''}<h3>${c.n}</h3><p>${c.d}</p><ul>${c.p.map(x=>`<li class="g">+ ${x}</li>`).join('')}${c.m.map(x=>`<li class="r">− ${x}</li>`).join('')}</ul></button>`}).join('')}
   $('#pick').classList.toggle('on',!!amLoser);
   const se=inRoom&&g&&g.ph==='setEnd'&&g.pl.includes(myPeer);$('#setend').classList.toggle('on',!!se);
   uiT-=dt;if(uiT>0)return;uiT=.2;
@@ -925,7 +994,7 @@ function ui(dt){
     $('#board').innerHTML=list.map(p=>`<div class="pl"><span class="dot" style="background:${CPAL[colOf(p)%8]}"></span><span>${esc(nameOf(p))}${p===myPeer?' (אתה)':''}</span>${inGame?`<span class="pips">${pips(g.sc[p]||0)}</span>`:''}</div>`).join('')}
   {const nt=$('#net');if(!isHost&&inRoom){nt.style.display='block';const kind=hostConn&&hostConn.relay?'דרך ממסר':'חיבור ישיר';nt.textContent=kind+(rtt?' · '+Math.round(rtt)+'ms':'');nt.style.color=rtt>200?'#ff8b80':rtt>110?'#ffd36b':'#9dffb0'}else nt.style.display='none'}
   $('#rnd').textContent=inGame?`סט ${g.s} · סבב ${g.r} · ראשון ל־${ROUNDS} ניצחונות`:'';
-  $('#mycards').innerHTML=me.cards.map(i=>CARDS[i]?`<span>${CARDS[i].n}</span>`:'').join('');
+  $('#mycards').innerHTML=me.cards.map(i=>CARDS[i]?`<span class="${CARDS[i].dm?'dmc':''}">${cardIcon(CARDS[i],'mi')}${CARDS[i].n}</span>`:'').join('');
   if(lob&&g){const mode=g.mode;for(const b of $('#mode').children){b.classList.toggle('on',b.dataset.m===mode);b.disabled=!isHost}
     $('#mdesc').textContent=MDESC[mode]+(isHost?'':' (המארח בוחר מצב)');
     const pl=rosterCache.map(r=>r.peer);const tm=teamsFromPres(pl);
@@ -964,7 +1033,7 @@ function upRemote(k,r,dt){const pr=r.pres,f=r.f;const tp=va(pr.p);const age=clam
   f.crouch=!!pr.cr;f.blockT=pr.bl?1:0;f.onGround=Math.abs(f.vel.y)<.5;f.flash-=dt;f.ammo=clamp(num(pr.am,0)|0,0,40);f.st.ammo=clamp(num(pr.ma,3)|0,0,40);f.reloading=!!pr.rl;
   let vis=!!g&&!pr.sp;if(vis&&g.ph!=='lobby')vis=g.pl.includes(k)&&pr.dead!==g.ep;else if(vis)vis=!pr.ld;
   if(f.alive&&!vis&&g&&(((g.ph==='fight'||g.ph==='roundEnd')&&pr.dead===g.ep)||(g.ph==='lobby'&&pr.ld))){const c=f.pos.clone();c.y+=.8;burst(c,f.color,34,11);snd('kill',{at:c});shake(.3)}
-  f.alive=vis;f.g.visible=vis;f.saw.visible=!!pr.sw&&!f.occl}
+  f.alive=vis;f.g.visible=vis&&!pr.iv;f.saw.visible=!!pr.sw&&!f.occl}
 
 // ---------- instant replay ----------
 const REC=[],REV=[];let replay=null,replayEp=null,killT=0,replaying=false;const dummyPool=[],rbPool=[];
@@ -1041,7 +1110,7 @@ function upAbilityHud(){const on=fpsOn(),ring=$('#ammoRing');ring.style.display=
   ring.classList.toggle('low',!st.pact&&me.reloadT<=0&&me.ammo<=Math.max(1,Math.floor(st.ammo/3)));ring.classList.toggle('pact',!!st.pact);
   const ab=$('#abil'),cdp=me.blockCd>0?clamp(me.blockCd/st.blockCd,0,1):0,ready=cdp<=0;
   ab.querySelector('.cd').style.setProperty('--p',(cdp*360).toFixed(1)+'deg');
-  ab.querySelector('.num').textContent=ready?'':Math.ceil(me.blockCd);
+  ab.querySelector('.num').textContent=abyssLocked()?Math.ceil(15-roundT()):silenceT>0?'X':abyssFree()?'∞':ready?'':Math.ceil(me.blockCd);
   ab.classList.toggle('ready',ready&&me.blockT<=0);ab.classList.toggle('act',me.blockT>0);
   if(ready&&!abWasReady){ab.classList.remove('flash');void ab.offsetWidth;ab.classList.add('flash')}abWasReady=ready;
   ab.querySelector('.key').textContent=gp?'LB':touchMode?'חסימה':'קליק ימני';
@@ -1091,7 +1160,7 @@ function loop(now){requestAnimationFrame(loop);const raw=Math.min(1,Math.max(0,(
     if(me.st.regen&&performance.now()-lastHurt>2000)me.hp=Math.min(me.st.maxHp,me.hp+me.st.regen*dt);
     if(me.reloadT>0){me.reloadT-=dt;if(me.reloadT<=0){me.reloadT=0;me.ammo=me.st.ammo;snd('reloadDone')}}
     if(reloadReq&&!frozen)startReload();if(fire&&stunT<=0)tryFire();
-    if(blockReq&&!frozen&&me.blockCd<=0&&stunT<=0)doBlock()}
+    if(blockReq&&!frozen&&me.blockCd<=0&&stunT<=0&&silenceT<=0&&!abyssLocked())doBlock()}
   jumpReq=blockReq=reloadReq=false;
   if(inRoom)upEffects(dt);
   if(inRoom&&!replay){const hs=Math.hypot(me.vel.x,me.vel.z);if(me.alive&&me.g.visible&&me.onGround&&hs>2.5){stepT-=dt*hs/9;if(stepT<=0){stepT=.36;stepAlt=!stepAlt;snd('step',{v:me.crouch?.35:.9,p:stepAlt})}}else stepT=Math.min(stepT,.08);
@@ -1124,7 +1193,7 @@ function loop(now){requestAnimationFrame(loop);const raw=Math.min(1,Math.max(0,(
   if(replay){hint.style.display='none'}
   else if(inRoom&&me.g.visible&&me.alive){hint.style.display='block';const empty=me.ammo<=0&&me.reloadT<=0;hint.classList.toggle('warn',empty&&flashHint>0);
     const rk=gp?'X':touchMode?'כפתור טעינה':'R';
-    const stt=stunT>0?'מסונוור! · ':slowT>0?'מואט · ':poisons.length?'מורעל · ':'';
+    const stt=silenceT>0?'מושתק! · ':invisT>0?'בלתי נראה · ':abyssLocked()?`חסימה נעולה עוד ${Math.ceil(15-roundT())} שנ׳ · `:abyssFree()?'חסימה בלי הגבלה! · ':stunT>0?'מסונוור! · ':slowT>0?'מואט · ':poisons.length?'מורעל · ':'';
     const blk=me.blockCd>0?`חסימה בעוד ${me.blockCd.toFixed(1)}`:'חסימה מוכנה';
     hint.textContent=stt+(me.st.pact?(me.hp<=4?'עוד ירייה אחת והורגת את עצמך! · ':'תחמושת אינסופית · '):me.reloadT>0?'טוען… · ':empty?`המחסנית ריקה – ${rk} לטעינה · `:`כדורים ${me.ammo}/${me.st.ammo} · ${rk} לטעינה · `)+blk}
   else if(inRoom&&lobbyDeadT>0){hint.style.display='block';hint.classList.remove('warn');hint.textContent='נפסלת – חוזר עוד רגע…'}
