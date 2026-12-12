@@ -299,7 +299,7 @@ const TEAM_SPAWNS={A:[[-15,0],[-14,-13.5],[-15,12],[-17,6]],B:[[15,0],[14,13.5],
 const PAL=[0xff8a2b,0x3aa0ff,0x4cc06a,0xe0508a,0xf2d03b,0x9a6bff,0x2fd3c8,0xff5a4a];
 const CPAL=PAL.map(c=>'#'+c.toString(16).padStart(6,'0'));
 const TEAMNAME={A:'הכתומים',B:'הכחולים'},TEAMCI={A:0,B:1};
-const BASE={maxHp:100,dmg:22,fireCd:.28,ammo:3,reload:1.4,bSpeed:32,bSize:.22,bounces:0,shots:1,spread:0,homing:0,explode:0,lifesteal:0,speed:9,jumps:1,blockCd:4,knock:5,grav:7,ghost:0,blockDur:.38,regen:0,jumpV:12,grow:0,accel:0,trick:0,timed:0,burst:1,poison:0,slow:0,stun:0,tele:0,blockReload:0,dash:0,shock:0,frost:0,bombs:0,empower:0,phoenix:0,saw:0,sneaky:0,split:0,implode:0,pact:0,scav:0,blood:0};
+const BASE={maxHp:100,dmg:22,fireCd:.28,ammo:3,reload:1.4,bSpeed:32,bSize:.22,bounces:0,shots:1,spread:0,homing:0,explode:0,lifesteal:0,speed:9,jumps:1,blockCd:4,knock:5,grav:7,ghost:0,blockDur:.38,regen:0,jumpV:12,grow:0,accel:0,trick:0,timed:0,burst:1,poison:0,slow:0,stun:0,tele:0,blockReload:0,dash:0,shock:0,frost:0,bombs:0,empower:0,phoenix:0,saw:0,sneaky:0,split:0,implode:0,pact:0,scav:0,blood:0,stealth:0,selfSafe:0};
 const WHITE=new THREE.Color(0xffffff);
 function makeFighter(){
   const g=new THREE.Group();
@@ -378,6 +378,8 @@ const CARDS=[
  {n:'נבלה',d:'כל פגיעה מחזירה לך כדור.',f:s=>{s.scav=1;s.ammo+=1},p:['פגיעה = +1 כדור','+1 כדור במחסנית'],m:[]},
  {n:'טעם של דם',d:'אחרי פגיעה אתה רץ מהר יותר.',f:s=>{s.blood=1;s.dmg*=1.05},p:['+40% מהירות ל־2 שניות אחרי פגיעה'],m:[]},
  {n:'ירייה מהירה',d:'כדורים מהירים במיוחד.',f:s=>{s.bSpeed*=1.5;s.reload*=.9},p:['+50% מהירות כדור','-10% זמן טעינה'],m:[]},
+ {n:'מצב התגנבות',d:'מאחורי קיר, היריבים לא רואים את התגית שלך: לא שם, לא חיים ולא תחמושת.',f:s=>{s.stealth=1},p:['תגית נעלמת כשאתה מוסתר'],m:[]},
+ {n:'חסינות עצמית',d:'הכדורים והפיצוצים שלך לא פוגעים בך. ההדף עדיין מעיף, אז אפשר לקפוץ על פיצוצים.',f:s=>{s.selfSafe=1},p:['בלי נזק עצמי'],m:[]},
  {n:'כדורי באולינג',d:'כדורים כבדים שמעיפים ומקפצים.',f:s=>{s.bSize*=1.4;s.knock*=1.8;s.bounces+=1;s.bSpeed*=.9},p:['הדף ×1.8','+1 קפיצה לכדור'],m:['-10% מהירות כדור']},
 ];
 function applyCard(i){CARDS[i].f(me.st);const s=me.st;s.fireCd=Math.max(.06,s.fireCd);s.reload=Math.max(.25,s.reload);s.maxHp=Math.max(20,Math.round(s.maxHp));s.blockCd=Math.max(.8,s.blockCd);s.ammo=clamp(Math.round(s.ammo),1,30);s.blockDur=Math.min(1.5,s.blockDur);s.regen=Math.min(30,s.regen);s.jumpV=Math.min(22,s.jumpV);s.burst=Math.min(6,s.burst);s.split=Math.min(3,s.split);s.timed=Math.min(3,s.timed);s.bounces=Math.min(25,s.bounces);s.shots=Math.min(12,s.shots);s.stun=Math.min(1.2,s.stun);me.cards.push(i);me.hp=s.maxHp;me.ammo=s.ammo}
@@ -595,7 +597,7 @@ function die(){if(!me.alive)return;{const c=me.pos.clone();c.y+=.8;
 function knockMe(dir,k){const d=dir.clone().setY(0);if(d.lengthSq()<1e-6)return;me.vel.addScaledVector(d.normalize(),k);me.vel.y+=2.5}
 function explode(b,R,mul){R=R||3*b.ex;mul=mul||.6;ring(b.p,R,b.im?0x9a6bff:0xffb347,false);
   snd('boom',{at:b.p});shake(.25);const dm=curDmg(b);
-  if(b.mine&&me.alive&&me.g.visible){const c=me.pos.clone();c.y+=hitY(me);const d=c.distanceTo(b.p);if(d<R){knockMe(b.im?b.p.clone().sub(c):c.clone().sub(b.p),b.knock);hurtMe(dm*mul*(1-d/(2*R)),'self')}}
+  if(b.mine&&me.alive&&me.g.visible){const c=me.pos.clone();c.y+=hitY(me);const d=c.distanceTo(b.p);if(d<R){knockMe(b.im?b.p.clone().sub(c):c.clone().sub(b.p),b.knock);if(!me.st.selfSafe)hurtMe(dm*mul*(1-d/(2*R)),'self')}}
   if(b.mine)for(const[k,r]of rem){if(!r.f.alive||r.f.blockT>0)continue;const c=r.f.pos.clone();c.y+=hitY(r.f);const d=c.distanceTo(b.p);
     if(d<R){const dir=c.sub(b.p);sendDmg(k,dm*mul*(1-d/(2*R)),dir,b.im?-b.knock*1.5:b.knock)}}}
 function sendDmg(victim,dmg,dir,k){const s=me.st;let d=dmg,pz=0;if(s.poison){pz=dmg*s.poison;d=dmg*.4}
@@ -626,7 +628,7 @@ function upBullets(dt){const T=targets();
         b.p.copy(c).addScaledVector(n,1.35+rr);b.o=t.peer;b.mine=t.isMe;b.mat=t.f.bm;if(!b.lf)b.m.material=t.f.bm;b.sn=false;b.m.visible=true;b.life=Math.max(b.life,1.5);
         burst(b.p,0xffffff,6,4);snd('deflect',{at:b.p});break}
       if(d<hitR(t.f)+rr){dead=true;burst(b.p,t.f.color,10);
-        if(own&&t.isMe&&b.mine){knockMe(b.v,b.knock);hurtMe(curDmg(b),'self')}
+        if(own&&t.isMe&&b.mine){knockMe(b.v,b.knock);if(!me.st.selfSafe)hurtMe(curDmg(b),'self')}
         else if(b.mine&&!t.isMe){t.f.flash=.15;snd('hitmark');sendDmg(t.peer,curDmg(b),b.v,b.knock)}break}}}
   if(dead){if(b.ex)explode(b);scene.remove(b.m);bullets.splice(i,1)}
   else{b.m.position.copy(b.p);if(b.gr)b.m.scale.setScalar(rr);if(b.sn&&b.age>.12)b.m.visible=false}}}
@@ -795,7 +797,7 @@ function handleEvent(m){if(!idOk(m.o)||m.o===myPeer||!m.d||typeof m.d!=='object'
     const pz=clamp(num(m.d.pz,0),0,2000);if(pz>0&&me.alive)poisons.push({dps:pz/3,t:3,from:m.o});slowT=Math.max(slowT,clamp(num(m.d.sl,0),0,8));stunT=Math.max(stunT,clamp(num(m.d.st,0),0,1.5))}
   else if(m.t==='x'){ring(va(m.d.p),clamp(num(m.d.R,2),.5,8),clamp(num(m.d.c,0xffffff)|0,0,0xffffff),false)}
   else if(m.t==='h'){if(m.d.s===myPeer&&me.st.lifesteal&&me.alive)me.hp=Math.min(me.st.maxHp,me.hp+clamp(num(m.d.d,0),0,500)*me.st.lifesteal)}}
-function myPres(){return{rs:skipEp,cr:me.crouch?1:0,sw:me.st.saw?1:0,ld:lobbyDeadT>0?1:0,nm:nick,jt,tm:myTeam,sp:spectating()?1:0,p:[r2(me.pos.x),r2(me.pos.y),r2(me.pos.z)],v:[r2(me.vel.x),r2(me.vel.y),r2(me.vel.z)],a:[r2(me.aim.x),r2(me.aim.y),r2(me.aim.z)],
+function myPres(){return{sh:me.st.stealth?1:0,rs:skipEp,cr:me.crouch?1:0,sw:me.st.saw?1:0,ld:lobbyDeadT>0?1:0,nm:nick,jt,tm:myTeam,sp:spectating()?1:0,p:[r2(me.pos.x),r2(me.pos.y),r2(me.pos.z)],v:[r2(me.vel.x),r2(me.vel.y),r2(me.vel.z)],a:[r2(me.aim.x),r2(me.aim.y),r2(me.aim.z)],
   hp:Math.max(0,Math.round(me.hp)),mh:me.st.maxHp,am:me.ammo,ma:me.st.ammo,rl:me.reloadT>0?1:0,bl:me.blockT>0?1:0,dead:myDead,pick:pickedEp,vote:votedEp}}
 function sendState(){if(!inRoom||!myPeer)return;
   stTick++;const busy=t=>{const dc=t&&t.dataChannel;return!!(dc&&dc.bufferedAmount>32768)};const relayBusy=()=>relays.some(r=>r.buffered&&r.buffered()>32768);
@@ -937,17 +939,19 @@ $('#cards').addEventListener('click',e=>{const b=e.target.closest('.card');if(b)
 function visF(f){if(f===me)f.saw.visible=!!me.st.saw;if(f.saw.visible)f.saw.rotation.z+=.15;f.g.position.copy(f.pos);f.g.rotation.y=Math.atan2(f.aim.x,f.aim.z);f.gun.rotation.x=-Math.asin(clamp(f.aim.y,-1,1));
   f.bodyMat.emissiveIntensity=f.flash>0?.7:0;f.shield.material.opacity=f.blockT>0?.35:0;
   const sq=f.onGround?1:1+clamp(f.vel.y*.015,-.12,.12);f.cs=(f.cs||1)+((f.crouch?.62:1)-(f.cs||1))*.3;f.g.scale.set(2-sq,sq*f.cs,2-sq)}
-function tag(f,name,isMe){const el=f.tag;if(replay){el.style.display='none';return}const v=f.pos.clone();v.y+=2.2;v.project(cam);if(!f.g.visible||!inRoom||v.z>1||(isMe&&fpsOn())){el.style.display='none';return}el.style.display='block';
+function tag(f,name,isMe){const el=f.tag;if(replay||(!isMe&&f.occl)){el.style.display='none';return}const v=f.pos.clone();v.y+=2.2;v.project(cam);if(!f.g.visible||!inRoom||v.z>1||(isMe&&fpsOn())){el.style.display='none';return}el.style.display='block';
   el.style.transform=`translate(${(v.x*.5+.5)*innerWidth-38}px,${(-v.y*.5+.5)*innerHeight-40}px)`;
   if(f.nmKey!==name){f.nmKey=name;el.firstChild.textContent=name}
   el.querySelector('i').style.width=clamp(f.hp/f.st.maxHp*100,0,100)+'%';
   const rl=isMe?f.reloadT>0:f.reloading;const key=rl?'r'+(isMe?Math.floor((1-f.reloadT/f.st.reload)*10):''):f.ammo+'/'+f.st.ammo;
   if(key!==f.amKey){f.amKey=key;el.querySelector('.am').innerHTML=rl?`<div class="rl" style="width:${isMe?(1-f.reloadT/f.st.reload)*64:64}px"></div>`:
     f.ammo<=0?'<span style="color:#ff8b80">ריק</span>':Array.from({length:Math.min(f.st.ammo,15)},(_,i)=>`<b class="${i<f.ammo?'':'e'}"></b>`).join('')}}
+function losBlocked(a,b){const d=b.clone().sub(a),n=Math.ceil(d.length()/.45);for(let i=1;i<n;i++){const p=a.clone().addScaledVector(d,i/n);for(const bx of boxes)if(inBox(p,bx,0))return true}return false}
 function upRemote(k,r,dt){const pr=r.pres,f=r.f;const tp=va(pr.p);const age=clamp((performance.now()-(r.upd||0))/1000,0,.25);tp.addScaledVector(va(pr.v).setY(0),age);
   if(f.pos.distanceTo(tp)>6)f.pos.copy(tp);else f.pos.lerp(tp,1-Math.exp(-dt*12));
   f.vel.copy(va(pr.v));const a=va(pr.a);if(a.lengthSq()>.01)f.aim.copy(a.normalize());
   const h=clamp(num(pr.hp,100),0,2000);if(h<f.hp)f.flash=.15;f.hp=h;f.st.maxHp=clamp(num(pr.mh,100),1,2000);
+  if(pr.sh){r.losT=(r.losT||0)-dt;if(r.losT<=0){r.losT=.15;f.occl=losBlocked(cam.position,f.pos.clone().add(V(0,hitY(f)+.3,0)))}}else f.occl=false;
   f.crouch=!!pr.cr;f.blockT=pr.bl?1:0;f.onGround=Math.abs(f.vel.y)<.5;f.flash-=dt;f.ammo=clamp(num(pr.am,0)|0,0,40);f.st.ammo=clamp(num(pr.ma,3)|0,0,40);f.reloading=!!pr.rl;
   let vis=!!g&&!pr.sp;if(vis&&g.ph!=='lobby')vis=g.pl.includes(k)&&pr.dead!==g.ep;else if(vis)vis=!pr.ld;
   if(f.alive&&!vis&&g&&(((g.ph==='fight'||g.ph==='roundEnd')&&pr.dead===g.ep)||(g.ph==='lobby'&&pr.ld))){const c=f.pos.clone();c.y+=.8;burst(c,f.color,34,11);snd('kill',{at:c});shake(.3)}
