@@ -20,10 +20,23 @@ button,input{font:inherit}button{cursor:pointer}
 .pips{display:flex;gap:3px}.pips b{width:9px;height:9px;border-radius:50%;border:1.5px solid #fff8}.pips b.on{background:#fff;border-color:#fff}
 #rnd{font-family:"Secular One";font-size:15px;opacity:.9;white-space:nowrap;text-shadow:0 1px 2px #000}
 #hbtn{display:flex;gap:6px}#view{pointer-events:auto;border:0;background:#0006;color:var(--ink);border-radius:9px;padding:6px 12px;font-size:13px;min-height:34px;display:none}
+#ammoRing{position:fixed;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;pointer-events:none;z-index:4;display:none;overflow:visible}
+#ammoRing .s{fill:none;stroke:#fff;stroke-width:4.5;stroke-linecap:round;filter:drop-shadow(0 0 2px #000a)}#ammoRing .s.e{stroke:#ffffff30}
+#ammoRing .rl{fill:none;stroke:#ffd36b;stroke-width:4.5;stroke-linecap:round}#ammoRing .bg{fill:none;stroke:#ffffff22;stroke-width:4.5}
+#ammoRing text{fill:#fff;font:800 11px Rubik,sans-serif;text-anchor:middle;paint-order:stroke;stroke:#000a;stroke-width:3px}
+#ammoRing.low .s:not(.e){stroke:#ff8b80}#ammoRing.pact .s{stroke:#ff4a5a}
+#abil{position:absolute;right:-84px;bottom:-6px;width:58px;text-align:center;direction:ltr}
+#abil .ic{position:relative;width:52px;height:52px;margin:0 auto;transform:rotate(45deg);border:2px solid #ffffff55;background:#0b0f19cc;border-radius:6px;overflow:hidden;transition:border-color .15s,box-shadow .15s}
+#abil .cd{position:absolute;inset:-30%;background:conic-gradient(#000000c8 var(--p,0deg),transparent 0)}
+#abil svg{position:absolute;inset:0;margin:auto;width:28px;height:28px;transform:rotate(-45deg)}
+#abil .num{position:absolute;inset:0;display:grid;place-items:center;transform:rotate(-45deg);font:800 16px Rubik,sans-serif;color:#fff;text-shadow:0 1px 3px #000}
+#abil .key{margin-top:10px;font:700 10px Rubik,sans-serif;letter-spacing:.06em;color:#fff;background:#0009;border-radius:4px;padding:1px 6px;display:inline-block}
+#abil.ready .ic{border-color:#7ff3ff;box-shadow:0 0 12px #3fe0ff99}#abil.act .ic{border-color:#fff;box-shadow:0 0 18px #fff;background:#3fe0ff55}
+#abil.flash .ic{animation:abFlash .45s ease-out}@keyframes abFlash{0%{box-shadow:0 0 0 #7ff3ff}40%{box-shadow:0 0 26px #7ff3ff}100%{box-shadow:0 0 12px #3fe0ff99}}
 #fhud{position:fixed;left:50%;bottom:46px;transform:translateX(-50%);width:min(320px,70vw);pointer-events:none;z-index:4;display:none;direction:ltr}
 #fhud .bar{height:16px;background:#000a;border:2px solid #fff6;border-radius:9px;overflow:hidden;position:relative}#fhud .bar i{display:block;height:100%;width:100%;background:linear-gradient(#ffb066,#ff8a2b);transition:width .12s}
 #fhud .bar span{position:absolute;inset:0;text-align:center;font-size:12px;font-weight:800;line-height:12px;text-shadow:0 1px 2px #000}
-#fhud .am{justify-content:center;margin-top:6px;height:10px}#fhud .am b{width:9px;height:9px}#fhud.low .bar i{background:linear-gradient(#ff7b6e,#d2453a)}
+#fhud .am{display:none!important}#fhud .am b{width:9px;height:9px}#fhud.low .bar i{background:linear-gradient(#ff7b6e,#d2453a)}
 #cross{position:fixed;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;pointer-events:none;z-index:4;display:none}
 #cross::before,#cross::after{content:'';position:absolute;background:#fff;box-shadow:0 0 2px #000}#cross::before{left:10px;top:0;width:2px;height:22px}#cross::after{top:10px;left:0;height:2px;width:22px}
 #lockmsg{position:fixed;left:50%;top:60%;transform:translateX(-50%);background:#000a;padding:8px 14px;border-radius:10px;font-size:14px;pointer-events:none;z-index:4;display:none;white-space:nowrap}
@@ -99,7 +112,7 @@ body.rp #mycards,body.rp #hud{visibility:hidden}
 <body>
 <canvas id="c"></canvas>
 <div id="hud"><div id="board"></div><div id="rnd"></div><div id="hbtn"><button id="view">גוף ראשון (V)</button><button id="quit">עזוב</button></div></div>
-<div id="cross"></div><div id="fhud"><div class="bar"><i></i><span></span></div><div class="am"></div></div><div id="lockmsg">לחץ על המסך כדי לכוון עם העכבר · Esc לשחרור</div>
+<div id="cross"></div><svg id="ammoRing" viewBox="-48 -48 96 96"></svg><div id="fhud"><div class="bar"><i></i><span></span></div><div class="am"></div><div id="abil"><div class="ic"><div class="cd"></div><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z" fill="#7ff3ff" opacity=".9"/><path d="M12 5.2l5 1.9v4c0 3.4-2.1 6.4-5 7.7z" fill="#0b0f19" opacity=".35"/></svg><div class="num"></div></div><div class="key"></div></div></div><div id="lockmsg">לחץ על המסך כדי לכוון עם העכבר · Esc לשחרור</div>
 <div id="mycards"></div>
 <div id="replay"><div class="bar t"><span class="rec"></span>שידור חוזר<span id="rslow">הילוך איטי</span></div><div class="bar b"><span id="rwait"></span><button id="rskip">דלג</button></div></div>
 <div id="big"></div><div id="toast"></div><div id="hint"></div>
@@ -850,6 +863,27 @@ function upCam(dt){if(replay)return;const fov=fpsOn()?75:50;if(cam.fov!==fov){ca
   cam.lookAt(look)}
 
 // ---------- loop ----------
+// ---------- Valorant-style ability slot + circular magazine ----------
+let ringKey='',abWasReady=true;
+const arc=(a0,a1,r)=>{const p=a=>[Math.sin(a)*r,-Math.cos(a)*r];const[x0,y0]=p(a0),[x1,y1]=p(a1);return`M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 ${a1-a0>Math.PI?1:0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`};
+function upAbilityHud(){const on=fpsOn(),ring=$('#ammoRing');ring.style.display=on?'block':'none';if(!on)return;
+  const st=me.st,R=36;let key;
+  if(st.pact)key='p'+(me.hp<=4?1:0);else if(me.reloadT>0)key='r'+Math.floor((1-me.reloadT/st.reload)*40);else key=me.ammo+'/'+st.ammo;
+  if(key!==ringKey){ringKey=key;let h='';
+    if(st.pact){h=`<circle class="s" r="${R}"/><text y="${R+16}">${me.hp<=4?'ירייה אחרונה!':'∞'}</text>`}
+    else if(me.reloadT>0){const f=1-me.reloadT/st.reload;h=`<circle class="bg" r="${R}"/>${f>0.001?`<path class="rl" d="${f>=.999?arc(0,Math.PI*2-.001,R):arc(0,f*Math.PI*2,R)}"/>`:''}<text y="${R+16}">טוען</text>`}
+    else{const n=Math.max(1,st.ammo),gap=Math.min(.22,1.2/n),seg=Math.PI*2/n;
+      for(let i=0;i<n;i++){const a0=i*seg+gap/2,a1=(i+1)*seg-gap/2;h+=`<path class="s${i<me.ammo?'':' e'}" d="${arc(a0,Math.max(a0+.02,a1),R)}"/>`}
+      h+=`<text y="${R+16}">${me.ammo}</text>`}
+    ring.innerHTML=h}
+  ring.classList.toggle('low',!st.pact&&me.reloadT<=0&&me.ammo<=Math.max(1,Math.floor(st.ammo/3)));ring.classList.toggle('pact',!!st.pact);
+  const ab=$('#abil'),cdp=me.blockCd>0?clamp(me.blockCd/st.blockCd,0,1):0,ready=cdp<=0;
+  ab.querySelector('.cd').style.setProperty('--p',(cdp*360).toFixed(1)+'deg');
+  ab.querySelector('.num').textContent=ready?'':Math.ceil(me.blockCd);
+  ab.classList.toggle('ready',ready&&me.blockT<=0);ab.classList.toggle('act',me.blockT>0);
+  if(ready&&!abWasReady){ab.classList.remove('flash');void ab.offsetWidth;ab.classList.add('flash')}abWasReady=ready;
+  ab.querySelector('.key').textContent=gp?'LB':touchMode?'חסימה':'SHIFT';
+  ab.querySelector('svg').style.opacity=ready?1:.45}
 // ---------- gamepad ----------
 let gp=null,gpPrev=[],gpWas=false,pickSel=0,stickNav=0;
 function pollPad(){gp=null;let pads=[];try{pads=navigator.getGamepads?navigator.getGamepads():[]}catch(e){}
@@ -899,6 +933,7 @@ function loop(now){requestAnimationFrame(loop);const raw=Math.min(1,Math.max(0,(
   if(lobbyDeadT>0){lobbyDeadT-=dt;if(lobbyDeadT<=0){lobbyDeadT=0;if(inRoom&&g&&g.ph==='lobby'){spawnAt(SPAWNS[Math.random()*SPAWNS.length|0]);me.g.visible=true}}}
   const ovl=$('#pick').classList.contains('on')||$('#setend').classList.contains('on');if(ovl&&locked)try{document.exitPointerLock()}catch(e){}
   $('#view').style.display='none';
+  upAbilityHud();
   {const fh=$('#fhud'),on=fpsOn();fh.style.display=on?'block':'none';
     if(on){const pct=clamp(me.hp/me.st.maxHp*100,0,100);fh.querySelector('i').style.width=pct+'%';fh.querySelector('span').textContent=`${Math.ceil(Math.max(0,me.hp))} / ${me.st.maxHp}`;fh.classList.toggle('low',pct<30);
       const k=me.reloadT>0?'r'+Math.floor((1-me.reloadT/me.st.reload)*10):me.ammo+'/'+me.st.ammo;
