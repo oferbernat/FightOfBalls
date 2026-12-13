@@ -1360,7 +1360,7 @@ function upAbilityHud(){const on=fpsOn(),ring=$('#ammoRing');ring.style.display=
   ab.querySelector('.num').textContent=abyssLocked()?Math.ceil(15-roundT()):silenceT>0?'X':abyssFree()?'∞':ready?'':Math.ceil(me.blockCd);
   ab.classList.toggle('ready',ready&&me.blockT<=0);ab.classList.toggle('act',me.blockT>0);
   if(ready&&!abWasReady){ab.classList.remove('flash');void ab.offsetWidth;ab.classList.add('flash')}abWasReady=ready;
-  ab.querySelector('.key').textContent=gp?'LB':touchMode?'חסימה':'קליק ימני';
+  ab.querySelector('.key').textContent=gp?'LT':touchMode?'חסימה':'קליק ימני';
   ab.querySelector('svg').style.opacity=ready?1:.45}
 // ---------- knife ----------
 let weapon=0,swingT=0,parryT=0,wSwapT=0;
