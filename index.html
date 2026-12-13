@@ -135,7 +135,7 @@ body.rp #mycards,body.rp #hud{visibility:hidden}
 </div>
 <div class="stick" id="stL"><i></i></div><div class="stick" id="stR"><i></i></div>
 
-<div class="ov on" id="menu"><div class="inner"><div id="ver" style="position:fixed;left:10px;bottom:8px;font-size:11px;opacity:.55">גרסה 13.12 · 14:25</div>
+<div class="ov on" id="menu"><div class="inner"><div id="ver" style="position:fixed;left:10px;bottom:8px;font-size:11px;opacity:.55">גרסה 13.12 · 18:40</div>
   <h1 class="ttl"><span style="color:var(--me)">סבבים</span> <span style="color:var(--blue)">3D</span></h1>
   <p class="sub">יריות עם חברים: 1 נגד 1, 2 נגד 2, או כל אחד לעצמו. אחד יוצר חדר ושולח את הקוד, השאר מצטרפים. סט נגמר כשמישהו מגיע ל־5 ניצחונות. מי שמפסיד בסבב בוחר קלף שדרוג, ובסוף מחליטים אם להמשיך.</p>
   <div class="fld"><input id="nick" maxlength="14" placeholder="הכינוי שלך" autocomplete="off"></div>
@@ -680,7 +680,22 @@ function moveF(f,dt){const p=f.pos,v=f.vel;
 function drive(f,dt,mx,mz,jump){const sp=f.st.speed,acc=(f.onGround?70:32)*dt*(f.launchT>0?.02:1);
   f.vel.x+=clamp(mx*sp-f.vel.x,-acc,acc);f.vel.z+=clamp(mz*sp-f.vel.z,-acc,acc);f.vel.y-=30*dt;
   if(jump&&f.jumpsLeft>0){const air=!f.onGround,cj=f.crouch&&!air;f.vel.y=f.st.jumpV*(cj?1.32:1);f.jumpsLeft--;if(cj&&f===me){crouchTog=false;crouchJump=true;me.crouch=false}f.onGround=false;snd(air?'jump2':'jump')}
-  moveF(f,dt)}
+  const ox=f.pos.x,oz=f.pos.z;moveF(f,dt);pushBodies(f,ox,oz)}
+// players are solid: you can't walk through another player, and you can stand on their head
+const BODYR=.45,bodyH=f=>f.crouch?1.05:HY;
+function pushBodies(f,ox,oz){const others=[];
+  if(f!==me&&inRoom&&me.alive&&me.g.visible)others.push(me);
+  for(const[k,r]of rem)if(r.f!==f&&k!==f.bid&&r.f.alive&&r.f.g.visible)others.push(r.f);
+  if(f!==me&&typeof bots!=='undefined')for(const B of bots.values())if(B.f!==f&&B.alive&&!rem.has(B.id))others.push(B.f);
+  const p=f.pos,v=f.vel,hf=bodyH(f);
+  for(const o of others){const ho=bodyH(o),top=o.pos.y+ho;if(p.y>=top||o.pos.y>=p.y+hf)continue;
+    const R=BODYR*2,dx=p.x-o.pos.x,dz=p.z-o.pos.z,px=R-Math.abs(dx),pz=R-Math.abs(dz);if(px<=0||pz<=0)continue;
+    if(v.y<=0&&p.y>top-.45){p.y=top;v.y=0;f.onGround=true;f.jumpsLeft=f.st.jumps;continue}
+    // ran into them this frame: stay where you were (stuck against them, no sliding past)
+    if(ox!==undefined&&(R-Math.abs(ox-o.pos.x)<=0||R-Math.abs(oz-o.pos.z)<=0)){p.x=ox;p.z=oz;const tx=o.pos.x-ox,tz=o.pos.z-oz;if(v.x*tx+v.z*tz>0){v.x=0;v.z=0}continue}
+    // already overlapping (e.g. both spawned close): push out along the shallower side
+    const qx=p.x,qz=p.z;if(px<pz){const sg=dx>=0?1:-1;p.x+=sg*px;if(v.x*sg<0)v.x=0}else{const sg=dz>=0?1:-1;p.z+=sg*pz;if(v.z*sg<0)v.z=0}
+    if(boxes.some(b=>ov(p,b))){p.x=qx;p.z=qz}}}
 
 // ---------- game state helpers ----------
 let uconns=new Map(),hostU=null,stSeq=0,lastWn=0,rtt=0,pingT=0,stTick=0;const inN=new Map();
@@ -1051,7 +1066,7 @@ const isBot=p=>bots.has(p);
 function addBot(){if(!isHost||!myG||myG.ph!=='lobby'||rosterCache.length>=8)return;let n=0;while(bots.has('bot'+n))n++;const id='bot'+n;
   let a=0,b=0;for(const r of rosterCache){const t=presTeam(r.peer);if(t==='B')b++;else a++}
   const used=new Set([...bots.values()].map(x=>x.nm));const nm='🤖 '+(BOTNAMES.find(x=>!used.has('🤖 '+x))||('בוט '+(n+1)));
-  const f={pos:V(),vel:V(),aim:V(1,0,0),onGround:false,jumpsLeft:1,launchT:0,st:{...BASE},cards:[],hp:100,ammo:3};
+  const f={bid:id,pos:V(),vel:V(),aim:V(1,0,0),onGround:false,jumpsLeft:1,launchT:0,st:{...BASE},cards:[],hp:100,ammo:3};
   const B={id,nm,f,jt:Date.now()+n,tm:b<a?'B':'A',alive:false,dead:null,ld:0,ldT:.2,ep:null,set:-1,fireT:0,reloadT:0,blockT:0,blockCd:0,pick:null,pickT:0,
     tgt:null,seeT:0,errV:V(),errT:0,strafe:1,strafeT:0,stuckT:0,detT:0,detD:null,wp:null,wpT:0,lastHurt:0,slowT:0,stunT:0,poisons:[],launchDir:null,padCd:0,blkChk:0};
   bots.set(id,B);botSpawn(B,SPAWNS[Math.random()*SPAWNS.length|0])}
