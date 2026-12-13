@@ -744,7 +744,7 @@ function tryFire(){const f=me;if(f.fireT>0||f.reloadT>0||!f.alive||stunT>0||sile
   if(f.st.pact){f.fireT=fcd;volley();burstLeft=f.st.burst-1;burstT=.07;if(damageOn()){if(f.hp<=4){f.hp=0;burstLeft=0;die()}else f.hp-=4}return}
   if(f.ammo<=0){snd('click');f.fireT=.25;flashHint=1.2;return}
   f.fireT=fcd;f.ammo--;volley();burstLeft=f.st.burst-1;burstT=.07}
-function startReload(){const f=me;if(f.st.pact||f.reloadT>0||f.ammo>=f.st.ammo||!f.alive)return;f.reloadT=f.st.reload;snd('reload')}
+function startReload(){const f=me;if(weapon!==0){toast('אפשר לטעון רק כשמחזיקים את הרובה');return}if(f.st.pact||f.reloadT>0||f.ammo>=f.st.ammo||!f.alive)return;f.reloadT=f.st.reload;snd('reload')}
 function ring(p,R,c,send){if(!replaying&&inRoom)REV.push({t:performance.now(),k:'r',p:p.clone(),R,c});const m=new THREE.Mesh(bGeo,new THREE.MeshBasicMaterial({color:c,transparent:true,depthWrite:false}));m.position.copy(p);m.scale.setScalar(.3);scene.add(m);fx.push({m,k:'ex',life:.3,R});
   if(send)sendEvent({t:'x',d:{p:[r2(p.x),r2(p.y),r2(p.z)],R,c}})}
 function hurtMe(dmg,from,quiet){if(!damageOn()||!me.alive||me.blockT>0)return;me.hp-=dmg;lastHurt=performance.now();
@@ -1364,7 +1364,7 @@ function upAbilityHud(){const on=fpsOn(),ring=$('#ammoRing');ring.style.display=
   ab.querySelector('svg').style.opacity=ready?1:.45}
 // ---------- knife ----------
 let weapon=0,swingT=0,parryT=0,wSwapT=0;
-function setWeapon(w){if(w===weapon)return;weapon=w;me.wp=w;wSwapT=.25;snd(w?'draw':'ui');toast(w?'סכין':'רובה')}
+function setWeapon(w){if(w===weapon)return;weapon=w;let cx=false;if(w===1&&me.reloadT>0){me.reloadT=0;cx=true}me.wp=w;wSwapT=.25;snd(w?'draw':'ui');toast(w?(cx?'סכין · הטעינה בוטלה':'סכין'):'רובה')}
 function slashFx(p,a,arcW,R,c){const sh=new THREE.Mesh(new THREE.RingGeometry(R*.55,R,20,1,-arcW,arcW*2),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.75,side:THREE.DoubleSide,depthWrite:false}));
   sh.position.copy(p);sh.rotation.order='YXZ';sh.rotation.set(-Math.PI/2,Math.atan2(a.x,a.z)-Math.PI/2,0);scene.add(sh);fx.push({m:sh,k:'sl',life:.16})}
 function knifeHits(){const s=me.st,a=me.aim.clone().setY(0).normalize(),eye=me.pos.clone();eye.y+=eyeH;if(me.lnD)eye.addScaledVector(leanR(me),me.lnD);
