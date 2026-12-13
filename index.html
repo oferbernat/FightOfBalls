@@ -679,7 +679,7 @@ function moveF(f,dt){const p=f.pos,v=f.vel;
   if(p.y<-40){p.set(0,6,0);v.set(0,0,0)}}
 function drive(f,dt,mx,mz,jump){const sp=f.st.speed,acc=(f.onGround?70:32)*dt*(f.launchT>0?.02:1);
   f.vel.x+=clamp(mx*sp-f.vel.x,-acc,acc);f.vel.z+=clamp(mz*sp-f.vel.z,-acc,acc);f.vel.y-=30*dt;
-  if(jump&&f.jumpsLeft>0){const air=!f.onGround,cj=f.crouch&&!air;f.vel.y=f.st.jumpV*(cj?1.32:1);f.jumpsLeft--;if(cj&&f===me){crouchTog=false;crouchJump=true;me.crouch=false;ring(me.pos.clone().add(V(0,.05,0)),1.6,0x9fe8ff,true)}f.onGround=false;snd(air?'jump2':'jump')}
+  if(jump&&f.jumpsLeft>0){const air=!f.onGround,cj=f.crouch&&!air;f.vel.y=f.st.jumpV*(cj?1.32:1);f.jumpsLeft--;if(cj&&f===me){crouchTog=false;crouchJump=true;me.crouch=false}f.onGround=false;snd(air?'jump2':'jump')}
   moveF(f,dt)}
 
 // ---------- game state helpers ----------
