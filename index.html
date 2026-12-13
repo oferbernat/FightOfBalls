@@ -1045,7 +1045,7 @@ $('#vn').onclick=()=>leaveRoom();
 
 // ---------- computer players (bots), simulated by the host ----------
 const bots=new Map();let solo=false,botDiff=1;try{botDiff=clamp(+localStorage.getItem('r3d-botdiff')||1,0,2)|0}catch(e){}
-const BOTD=[{err:.12,turn:4,react:.8,cd:2,blk:.12,lead:.3,jump:.12,sp:.78,see:22},{err:.06,turn:7,react:.45,cd:1.4,blk:.3,lead:.7,jump:.28,sp:.9,see:30},{err:.024,turn:12,react:.22,cd:1.05,blk:.55,lead:1,jump:.42,sp:1,see:40}];
+const BOTD=[{err:.12,turn:4,react:.8,cd:2,blk:.12,lead:.3,jump:.12,sp:.78,see:22},{err:.06,turn:7,react:.45,cd:1.4,blk:.3,lead:.7,jump:.28,sp:.9,see:30},{err:.024,turn:12,react:.22,cd:1.05,blk:.55,lead:1,jump:.42,sp:1,see:40,lean:1}];
 const BOTNAMES=['ברגי','צ׳יפ','ביפ־בופ','טוסטר','דיודה','שבבון','רובוטי','מעבדן'];
 const isBot=p=>bots.has(p);
 function addBot(){if(!isHost||!myG||myG.ph!=='lobby'||rosterCache.length>=8)return;let n=0;while(bots.has('bot'+n))n++;const id='bot'+n;
@@ -1076,7 +1076,7 @@ function botHit(bid,victim,dmg,dir,k){const B=bots.get(bid);if(!B)return;let d=d
   if(s.lifesteal&&victim!==bid)B.f.hp=Math.min(s.maxHp,B.f.hp+d*s.lifesteal)}
 function botPrm(s){return{gh:s.ghost?1:0,d:r2(s.dmg),r:r2(s.bSize),b:s.bounces,h:r2(s.homing),e:s.explode,g:r2(s.grav),k:r2(s.knock),n:s.shots,sp:r2(s.spread),
   gr:r2(s.grow),ac:r2(s.accel),tr:r2(s.trick),tm:s.timed,sx:s.split,sn:s.sneaky?1:0,im:s.implode?1:0,lf:0}}
-function botFire(B){const f=B.f,s=f.st;const o=f.pos.clone();o.y+=1.25;o.addScaledVector(f.aim,.9);const v=f.aim.clone().multiplyScalar(s.bSpeed);const prm=botPrm(s);
+function botFire(B){const f=B.f,s=f.st;const o=f.pos.clone();o.y+=1.25;if(f.lnD)o.addScaledVector(leanR(f),f.lnD);o.addScaledVector(f.aim,.9);const v=f.aim.clone().multiplyScalar(s.bSpeed);const prm=botPrm(s);
   const r=rem.get(B.id);const n0=bullets.length;spawnVolley(B.id,r?r.f.bm:me.bm,o,v,cleanPrm(prm),false);for(let i=n0;i<bullets.length;i++)bullets[i].bot=1;
   sendAll({t:'f',o:B.id,d:{p:[r2(o.x),r2(o.y),r2(o.z)],v:[r2(v.x),r2(v.y),r2(v.z)],bp:prm}});snd('shootR',{at:o,p:prm.r,v:.75});f.vel.addScaledVector(f.aim.clone().setY(0),-1.2)}
 // is there ground to stand on at (x,z), not far below y?
@@ -1102,9 +1102,18 @@ function botsTick(dt){if(!isHost||!myG||!bots.size)return;dt=Math.min(dt,.05);co
           if(B.hurtBy===x.p&&now-B.hurtT<1500)return true;return eye0.distanceTo(c)<D.see&&!losBlocked(eye0,c)});
         let tg=T.find(x=>x.p===B.tgt);
         if(!tg||Math.random()<dt*.5){let bd=1e9;for(const x of T){const d=x.f.pos.distanceTo(f.pos)+(x.p===B.tgt?-4:0);if(d<bd){bd=d;tg=x}}if(tg)B.tgt=tg.p}
+        if(!tg){B.lsD=0;B.ls=0}
         if(tg){B.lk=[tg.f.pos.x,tg.f.pos.z];B.lkT=4}else if(B.lk){B.lkT-=dt;if(B.lkT>0){B.wp=B.lk;B.wpT=1}else B.lk=null}
         if(tg){const eye=f.pos.clone();eye.y+=1.25;const tc=hc(tg.f);const dist=eye.distanceTo(tc);
-          const see=dist<D.see&&!losBlocked(eye,tc);B.seeT=see?B.seeT+dt:0;
+          let see=dist<D.see&&!losBlocked(eye,tc);
+          if(D.lean&&dist<D.see){B.lnChk=(B.lnChk||0)-dt;if(B.lnChk<=0){B.lnChk=.2;let side=0;
+              if(!see){for(const sd of(B.ls?[B.ls,-B.ls]:[1,-1])){const rr=leanR(f);let got=0;
+                  for(let d=.1;d<=.8;d+=.1){const q=eye.clone().addScaledVector(rr,sd*d),q2=f.pos.clone().addScaledVector(rr,sd*d);q2.y+=.8;if(boxes.some(b=>inBox(q,b,.28)||inBox(q2,b,.28)))break;got=d}
+                  if(got>=.4&&!losBlocked(eye.clone().addScaledVector(rr,sd*got),tc)){side=sd*got;break}}}
+              B.ls=side?Math.sign(side):0;B.lsD=side}}
+          else B.lsD=0;
+          if(B.lsD){eye.addScaledVector(leanR(f),f.lnD||0);see=!losBlocked(eye,tc)}
+          B.seeT=see?B.seeT+dt:0;
           // aim: lead the target, lift for bullet drop, wobble a bit
           const tt=dist/Math.max(8,f.st.bSpeed);const pr=tc.clone().addScaledVector(tg.f.vel,tt*D.lead);pr.y+=.5*f.st.grav*tt*tt*(f.st.homing?.3:1);
           B.errT-=dt;if(B.errT<=0){B.errT=.35+Math.random()*.4;B.errV.set(Math.random()-.5,(Math.random()-.5)*.6,Math.random()-.5).multiplyScalar(2*D.err*dist)}
@@ -1112,7 +1121,7 @@ function botsTick(dt){if(!isHost||!myG||!bots.size)return;dt=Math.min(dt,.05);co
           const hd=V(tc.x-f.pos.x,0,tc.z-f.pos.z),hl=hd.length();
           if(see){B.strafeT-=dt;if(B.strafeT<=0){B.strafeT=.5+Math.random()*1.1;B.strafe=Math.random()<.5?-1:1}
             const fw=hl>11?1:hl<5?-.8:(Math.random()<.5?.2:-.1);hd.normalize();mx=hd.x*fw-hd.z*B.strafe*.9;mz=hd.z*fw+hd.x*B.strafe*.9;
-            if(f.onGround&&Math.random()<dt*D.jump*2)jump=true;
+            if(B.lsD){mx*=.12;mz*=.12}else if(f.onGround&&Math.random()<dt*D.jump*2)jump=true;
             if(B.seeT>D.react&&f.aim.dot(want)>.985&&B.fireT<=0&&B.reloadT<=0)fire=true}
           else{{hd.normalize();mx=hd.x;mz=hd.z}
             if(tc.y-f.pos.y>1.5&&hl<6&&f.onGround)jump=true}}
@@ -1126,6 +1135,7 @@ function botsTick(dt){if(!isHost||!myG||!bots.size)return;dt=Math.min(dt,.05);co
         // shield up against incoming bullets
         B.blkChk-=dt;if(B.blkChk<=0&&B.blockCd<=0&&G.ph==='fight'){B.blkChk=.12;for(const b of bullets){if(b.o===B.id||sameTeam(b.o,B.id))continue;const d=b.p.clone().sub(f.pos);d.y-=.8;
           if(d.length()<4.5&&b.v.dot(d)<0){if(Math.random()<D.blk){B.blockT=f.st.blockDur;B.blockCd=f.st.blockCd;snd('block',{at:f.pos})}break}}}}
+      if(!act||G.ph==='countdown')B.lsD=0;f.lnD=(f.lnD||0)+((B.lsD||0)-(f.lnD||0))*Math.min(1,dt*10);
       const mul=(B.slowT>0?.5:1)*D.sp;drive(f,dt,mx*mul,mz*mul,jump);
       if(fire){if(f.ammo>0){B.fireT=f.st.fireCd*D.cd;f.ammo--;botFire(B)}}
       if(f.ammo<=0&&B.reloadT<=0)B.reloadT=f.st.reload;
@@ -1140,7 +1150,7 @@ function botsTick(dt){if(!isHost||!myG||!bots.size)return;dt=Math.min(dt,.05);co
       if(f.pos.y<-2.6&&f.vel.y<=0){const c=f.pos.clone();c.y=-1;ring(c,4,0xffd23a,true);let d=V(-f.pos.x,0,-f.pos.z);if(Math.abs(f.pos.x)<19&&Math.abs(f.pos.z)<14)d.negate();if(d.lengthSq()<.01)d.set(1,0,0);
         f.vel.set(0,25,0);B.launchDir=d.normalize().multiplyScalar(15);f.launchT=1.1;f.jumpsLeft=f.st.jumps;if(B.blockT<=0&&botDmgOn(B)){f.hp-=Math.max(30,f.st.maxHp*.25);if(f.hp<=0)botDie(B)}}}
     const sp=G.ph!=='lobby'&&!G.pl.includes(B.id);
-    inbox.set(B.id,{t:now,pres:{wp:0,iv:0,rs:G.ep,cr:0,sw:0,ld:B.ld,nm:B.nm,jt:B.jt,tm:B.tm,sp:sp?1:0,p:[r2(f.pos.x),r2(f.pos.y),r2(f.pos.z)],v:[r2(f.vel.x),r2(f.vel.y),r2(f.vel.z)],
+    inbox.set(B.id,{t:now,pres:{ln:r2(f.lnD||0),wp:0,iv:0,rs:G.ep,cr:0,sw:0,ld:B.ld,nm:B.nm,jt:B.jt,tm:B.tm,sp:sp?1:0,p:[r2(f.pos.x),r2(f.pos.y),r2(f.pos.z)],v:[r2(f.vel.x),r2(f.vel.y),r2(f.vel.z)],
       a:[r2(f.aim.x),r2(f.aim.y),r2(f.aim.z)],hp:Math.max(0,Math.round(f.hp)),mh:f.st.maxHp,am:f.ammo,ma:f.st.ammo,rl:B.reloadT>0?1:0,bl:B.blockT>0?1:0,dead:B.dead,pick:B.pick,vote:G.ph==='setEnd'?G.ep+'y':null}})}}
 
 // ---------- host logic ----------
