@@ -135,7 +135,7 @@ body.rp #mycards,body.rp #hud{visibility:hidden}
 </div>
 <div class="stick" id="stL"><i></i></div><div class="stick" id="stR"><i></i></div>
 
-<div class="ov on" id="menu"><div class="inner"><div id="ver" style="position:fixed;left:10px;bottom:8px;font-size:11px;opacity:.55">גרסה 13.12 · 18:40</div>
+<div class="ov on" id="menu"><div class="inner"><div id="ver" style="position:fixed;left:10px;bottom:8px;font-size:11px;opacity:.55">גרסה 13.12 · 18:55</div>
   <h1 class="ttl"><span style="color:var(--me)">סבבים</span> <span style="color:var(--blue)">3D</span></h1>
   <p class="sub">יריות עם חברים: 1 נגד 1, 2 נגד 2, או כל אחד לעצמו. אחד יוצר חדר ושולח את הקוד, השאר מצטרפים. סט נגמר כשמישהו מגיע ל־5 ניצחונות. מי שמפסיד בסבב בוחר קלף שדרוג, ובסוף מחליטים אם להמשיך.</p>
   <div class="fld"><input id="nick" maxlength="14" placeholder="הכינוי שלך" autocomplete="off"></div>
@@ -682,7 +682,7 @@ function drive(f,dt,mx,mz,jump){const sp=f.st.speed,acc=(f.onGround?70:32)*dt*(f
   if(jump&&f.jumpsLeft>0){const air=!f.onGround,cj=f.crouch&&!air;f.vel.y=f.st.jumpV*(cj?1.32:1);f.jumpsLeft--;if(cj&&f===me){crouchTog=false;crouchJump=true;me.crouch=false}f.onGround=false;snd(air?'jump2':'jump')}
   const ox=f.pos.x,oz=f.pos.z;moveF(f,dt);pushBodies(f,ox,oz)}
 // players are solid: you can't walk through another player, and you can stand on their head
-const BODYR=.45,bodyH=f=>f.crouch?1.05:HY;
+const BODYR=.75,bodyH=f=>f.crouch?1.05:HY;
 function pushBodies(f,ox,oz){const others=[];
   if(f!==me&&inRoom&&me.alive&&me.g.visible)others.push(me);
   for(const[k,r]of rem)if(r.f!==f&&k!==f.bid&&r.f.alive&&r.f.g.visible)others.push(r.f);
