@@ -1455,6 +1455,7 @@ function loop(now){requestAnimationFrame(loop);const raw=Math.min(1,Math.max(0,(
     const overlay=!!replay||$('#pick').classList.contains('on')||$('#setend').classList.contains('on');
     if(frozen||overlay){mx=mz=0;fire=false}
     if(crouchJump&&me.onGround&&me.vel.y<=0)crouchJump=false;
+    if(!me.onGround&&me.vel.y<-1.5&&(crouchTog||me.crouch)){crouchTog=false;crouchJump=true}
     me.crouch=!crouchJump&&(!gp&&!touchMode&&(keys.ShiftLeft||keys.ShiftRight)?true:crouchTog);
     {const lt=overlay?0:gp?(pad.b(5)?1:0)-(pad.b(4)?1:0):(keys.KeyE?1:0)-(keys.KeyQ?1:0)+leanTouch;me.ln=(me.ln||0)+(clamp(lt,-1,1)-(me.ln||0))*Math.min(1,dt*11);
       let want=me.ln*.8,got=0;const rr=leanR(me),sg=Math.sign(want);
