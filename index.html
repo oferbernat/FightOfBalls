@@ -665,7 +665,7 @@ for(const id of['#bFire','#bFireL']){const el=$(id);
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up)}
 
 // ---------- physics ----------
-const HX=.6,HY=1.6;let crouchTog=false,eyeH=1.25;const hitY=f=>f.crouch?.55:.8,hitR=f=>f.crouch?.62:.8;
+const HX=.6,HY=1.6;let crouchTog=false,crouchJump=false,eyeH=1.25;const hitY=f=>f.crouch?.55:.8,hitR=f=>f.crouch?.62:.8;
 const leanR=f=>V(-f.aim.z,0,f.aim.x).normalize();
 const hc=f=>{const c=f.pos.clone();c.y+=hitY(f);if(f.lnD)c.addScaledVector(leanR(f),f.lnD*.8);return c};
 const ov=(p,b)=>p.x+HX>b.min.x&&p.x-HX<b.max.x&&p.z+HX>b.min.z&&p.z-HX<b.max.z&&p.y+HY>b.min.y&&p.y<b.max.y;
@@ -679,7 +679,7 @@ function moveF(f,dt){const p=f.pos,v=f.vel;
   if(p.y<-40){p.set(0,6,0);v.set(0,0,0)}}
 function drive(f,dt,mx,mz,jump){const sp=f.st.speed,acc=(f.onGround?70:32)*dt*(f.launchT>0?.02:1);
   f.vel.x+=clamp(mx*sp-f.vel.x,-acc,acc);f.vel.z+=clamp(mz*sp-f.vel.z,-acc,acc);f.vel.y-=30*dt;
-  if(jump&&f.jumpsLeft>0){f.vel.y=f.st.jumpV;f.jumpsLeft--;const air=!f.onGround;f.onGround=false;snd(air?'jump2':'jump')}
+  if(jump&&f.jumpsLeft>0){const air=!f.onGround,cj=f.crouch&&!air;f.vel.y=f.st.jumpV*(cj?1.32:1);f.jumpsLeft--;if(cj&&f===me){crouchTog=false;crouchJump=true;me.crouch=false;ring(me.pos.clone().add(V(0,.05,0)),1.6,0x9fe8ff,true)}f.onGround=false;snd(air?'jump2':'jump')}
   moveF(f,dt)}
 
 // ---------- game state helpers ----------
@@ -1454,7 +1454,8 @@ function loop(now){requestAnimationFrame(loop);const raw=Math.min(1,Math.max(0,(
     const l=Math.hypot(mx,mz);if(l>1){mx/=l;mz/=l}
     const overlay=!!replay||$('#pick').classList.contains('on')||$('#setend').classList.contains('on');
     if(frozen||overlay){mx=mz=0;fire=false}
-    me.crouch=!gp&&!touchMode&&(keys.ShiftLeft||keys.ShiftRight)?true:crouchTog;
+    if(crouchJump&&me.onGround&&me.vel.y<=0)crouchJump=false;
+    me.crouch=!crouchJump&&(!gp&&!touchMode&&(keys.ShiftLeft||keys.ShiftRight)?true:crouchTog);
     {const lt=overlay?0:gp?(pad.b(5)?1:0)-(pad.b(4)?1:0):(keys.KeyE?1:0)-(keys.KeyQ?1:0)+leanTouch;me.ln=(me.ln||0)+(clamp(lt,-1,1)-(me.ln||0))*Math.min(1,dt*11);
       let want=me.ln*.8,got=0;const rr=leanR(me),sg=Math.sign(want);
       for(let d=.1;d<=Math.abs(want)+1e-4;d+=.1){const ok=[eyeH,hitY(me)].every(h=>{const q=me.pos.clone();q.y+=h;q.addScaledVector(rr,sg*d);return!boxes.some(b=>inBox(q,b,.28))});if(!ok)break;got=sg*d}
