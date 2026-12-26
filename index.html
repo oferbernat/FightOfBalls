@@ -103,7 +103,9 @@ body.rp #mycards,body.rp #hud{visibility:hidden}
 #padbtns{display:grid;grid-template-columns:repeat(8,auto);gap:6px}#padbtns span{min-width:38px;padding:7px 6px;border-radius:9px;background:#0007;border:2px solid #fff3;text-align:center;font-weight:700;font-size:14px}
 #padbtns span.ok{border-color:#3fd18b}#padbtns span.on{background:#3fd18b;color:#08130d}
 #padtest .trg{display:flex;flex-direction:column;gap:6px}#padtest .trg div{display:flex;gap:6px;align-items:center;font-size:13px}#padtest .trg b{width:110px;height:10px;background:#0007;border-radius:6px;overflow:hidden;display:block}#padtest .trg i{display:block;height:100%;width:0;background:#ffb347}
-#padtype button{font-size:13px;padding:8px 10px;white-space:nowrap}.padbox .row{display:flex;gap:10px;justify-content:center;margin-top:10px}#coopgo:disabled{opacity:.45}
+#padtype{flex-wrap:wrap;gap:8px}#padtype button{font-size:13px;padding:8px 10px;white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:118px;color:var(--ink)}#padtype button .pi{color:#cfd3e0}#padtype button.on .pi{color:var(--dark)}#padtype .pg{display:flex;gap:2px;direction:ltr}#padtype .pg .gl{width:18px;height:18px}
+.gl{vertical-align:middle;display:inline-block}#padbtns span{display:flex;align-items:center;justify-content:center;padding:5px}#padbtns span.on .gl circle,#padbtns span.on .gl rect,#padbtns span.on .gl path:first-child{fill:#1f8f5c}
+#p2hud .hint .gl,#p2pick .hl .gl{width:18px;height:18px;margin:0 2px}#p2hud .blk span .gl{height:20px}.padbox .row{display:flex;gap:10px;justify-content:center;margin-top:10px}#coopgo:disabled{opacity:.45}
 body.coopon::after{content:'';position:fixed;top:0;bottom:0;left:50%;width:3px;margin-left:-1.5px;background:#000c;z-index:5;pointer-events:none}
 body.coopon #cross,body.coopon #ammoRing,body.coopon #fhud,body.coopon #hint,body.coopon #lockmsg{left:25%}
 body.coopon #pick,body.coopon #setend{right:50%}
@@ -114,7 +116,7 @@ body.coopon #pick,body.coopon #setend{right:50%}
 #p2hud .bot{position:absolute;left:50%;bottom:46px;transform:translateX(-50%);width:min(300px,80%);display:flex;align-items:center;gap:10px}
 #p2hud .bar{flex:1;height:16px;background:#000a;border:2px solid #fff6;border-radius:9px;overflow:hidden;position:relative}#p2hud .bar i{position:absolute;inset:0 auto 0 0;background:#6ad8ff}#p2hud .bar.low i{background:#ff6a5a}
 #p2hud .bar span{position:relative;display:block;text-align:center;font-size:11px;line-height:12px;font-weight:700;text-shadow:0 1px 2px #000}
-#p2hud .am{position:absolute;left:0;right:0;bottom:-18px;text-align:center;font-size:12px}#p2hud .am b{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ffd23a;margin:0 2px}#p2hud .am b.e{background:#fff3}
+#p2hud .am{position:absolute;left:0;right:0;bottom:24px;text-align:center;font-size:12px}#p2hud .am b{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ffd23a;margin:0 2px}#p2hud .am b.e{background:#fff3}
 #p2hud .blk{display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:700}#p2hud .blk b{width:30px;height:30px;border-radius:50%;border:2px solid #fff6;display:block}
 #p2hud .hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:13px;background:#0008;padding:5px 12px;border-radius:9px;white-space:nowrap;direction:rtl}#p2hud .hint.warn{background:#a32a1f}
 #p2hud .who{position:absolute;top:40%;left:0;right:0;text-align:center;font-size:15px;text-shadow:0 1px 3px #000;direction:rtl}
@@ -161,7 +163,7 @@ body.coopon #pick,body.coopon #setend{right:50%}
 </div>
 <div class="stick" id="stL"><i></i></div><div class="stick" id="stR"><i></i></div>
 
-<div class="ov on" id="menu"><div class="inner"><button class="sm" id="langBtn" style="position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;z-index:11">English</button><div id="ver" style="position:fixed;left:10px;bottom:8px;font-size:11px;opacity:.55">גרסה 26.12 · 14:45</div>
+<div class="ov on" id="menu"><div class="inner"><button class="sm" id="langBtn" style="position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;z-index:11">English</button><div id="ver" style="position:fixed;left:10px;bottom:8px;font-size:11px;opacity:.55">גרסה 26.12 · 15:00</div>
   <h1 class="ttl"><span style="color:var(--me)">קרב של</span> <span style="color:var(--blue)">כדורים</span></h1>
   <p class="sub">יריות עם חברים: 1 נגד 1, 2 נגד 2, או כל אחד לעצמו. אחד יוצר חדר ושולח את הקוד, השאר מצטרפים. סט נגמר כשמישהו מגיע ל־5 ניצחונות. מי שמפסיד בסבב בוחר קלף שדרוג, ובסוף מחליטים אם להמשיך.</p>
   <div class="fld"><input id="nick" maxlength="14" placeholder="הכינוי שלך" autocomplete="off"></div>
@@ -1503,6 +1505,17 @@ const PADLAB={ps:['✕','○','□','△','L1','R1','L2','R2','Share','Options',
   switch:['B','A','Y','X','L','R','ZL','ZR','−','+','L3','R3','↑','↓','←','→','Home'],
   other:['1','2','3','4','5','6','7','8','9','10','11','12','↑','↓','←','→','13']};
 const pl2=i=>(PADLAB[padType]||PADLAB.ps)[i];
+// drawn button glyphs for player 2's controller (our own simple shapes, no brand art)
+function glyph(i,t){t=t||padType;const L=(PADLAB[t]||PADLAB.ps)[i];const W='#f4f4f8';
+  const badge=inner=>`<svg class="gl" viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="11" fill="#17151f" stroke="#ffffff55" stroke-width="1.2"/>${inner}</svg>`;
+  if(i<=3){if(t==='ps'){const sh=[`<path d="M7.5 7.5l9 9M16.5 7.5l-9 9" stroke="${W}" stroke-width="2.2" stroke-linecap="round"/>`,`<circle cx="12" cy="12" r="5" fill="none" stroke="${W}" stroke-width="2.2"/>`,
+      `<rect x="7.3" y="7.3" width="9.4" height="9.4" fill="none" stroke="${W}" stroke-width="2.2"/>`,`<path d="M12 6.6l5.6 9.4H6.4z" fill="none" stroke="${W}" stroke-width="2.1" stroke-linejoin="round"/>`][i];return badge(sh)}
+    return badge(`<text x="12" y="16.3" text-anchor="middle" font-size="12" font-weight="800" fill="${W}" font-family="Rubik,Arial,sans-serif">${L}</text>`)}
+  if(i>=12&&i<=15){const rot=[0,180,270,90][i-12];return`<svg class="gl" viewBox="0 0 24 24" width="22" height="22"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z" fill="#17151f" stroke="#ffffff55" stroke-width="1.2"/><path d="M12 4.2l2.6 3.6H9.4z" fill="${W}" transform="rotate(${rot} 12 12)"/></svg>`}
+  const w=Math.max(24,10+L.length*8);const trig=i===6||i===7;
+  return`<svg class="gl" viewBox="0 0 ${w} 22" width="${w}" height="22"><rect x="1" y="${trig?1:3}" width="${w-2}" height="${trig?20:16}" rx="${trig?8:7}" fill="#17151f" stroke="#ffffff55" stroke-width="1.2"/><text x="${w/2}" y="15.3" text-anchor="middle" font-size="11" font-weight="800" fill="${W}" font-family="Rubik,Arial,sans-serif">${L}</text></svg>`}
+const PADICON='<svg class="pi" viewBox="0 0 64 40" width="54" height="34"><path d="M16 6h32c7 0 12 6 14 16 2 9-1 15-6 15-4 0-6-4-9-8H17c-3 4-5 8-9 8-5 0-8-6-6-15C4 12 9 6 16 6z" fill="currentColor" opacity=".9"/><path d="M14 16v8M10 20h8" stroke="#111" stroke-width="3" stroke-linecap="round"/><circle cx="46" cy="16" r="2.4" fill="#111"/><circle cx="51" cy="20.5" r="2.4" fill="#111"/><circle cx="41" cy="20.5" r="2.4" fill="#111"/><circle cx="46" cy="25" r="2.4" fill="#111"/></svg>';
+
 const isP2=id=>!!(p2&&id===p2.id);
 function p2In(){const b=i=>!!p2cur[i];return{b,press:i=>!!p2cur[i]&&!p2prev[i],ax:i=>{const v=p2pad&&p2pad.axes[i]||0;return Math.abs(v)<.15?0:(v-Math.sign(v)*.15)/.85}}}
 function readP2(pad){p2pad=pad;p2prev=p2cur;p2cur=[];for(let i=0;i<17;i++)p2cur[i]=!!(pad&&pad.buttons[i]&&(pad.buttons[i].pressed||pad.buttons[i].value>.5))}
@@ -1563,13 +1576,13 @@ function upP2Hud(dt){const h=$('#p2hud'),on=coop&&inRoom&&!!p2;document.body.cla
   h.querySelector('.cross').style.display=alive?'block':'none';
   const pct=clamp(f.hp/st.maxHp*100,0,100);h.querySelector('.bar i').style.width=pct+'%';h.querySelector('.bar span').textContent=`${Math.ceil(Math.max(0,f.hp))} / ${st.maxHp}`;h.querySelector('.bar').classList.toggle('low',pct<30);
   const ak=p2Weapon===1?'k':p2.reloadT>0?'r':f.ammo+'/'+st.ammo;const am=h.querySelector('.am');
-  if(am.dataset.k!==ak){am.dataset.k=ak;am.innerHTML=p2Weapon===1?'<span>סכין</span>':p2.reloadT>0?'<span>טוען…</span>':f.ammo<=0?`<span style="color:#ff8b80">ריק – ${pl2(2)}</span>`:Array.from({length:Math.min(st.ammo,20)},(_,i)=>`<b class="${i<f.ammo?'':'e'}"></b>`).join('')}
-  const bl=h.querySelector('.blk');bl.querySelector('span').textContent=pl2(6);const pc=clamp(1-p2.blockCd/st.blockCd,0,1);bl.querySelector('b').style.background=pc>=1?'#7ff3ff':`conic-gradient(#7ff3ff ${pc*360}deg,#0008 0)`;
-  const blk=p2.blockCd>0?`חסימה בעוד ${p2.blockCd.toFixed(1)}`:`חסימה מוכנה (${pl2(6)})`;
+  if(am.dataset.k!==ak){am.dataset.k=ak;am.innerHTML=p2Weapon===1?'<span>סכין</span>':p2.reloadT>0?'<span>טוען…</span>':f.ammo<=0?`<span style="color:#ff8b80">ריק – </span>${glyph(2)}`:Array.from({length:Math.min(st.ammo,20)},(_,i)=>`<b class="${i<f.ammo?'':'e'}"></b>`).join('')}
+  const bl=h.querySelector('.blk');{const sp=bl.querySelector('span');if(sp.dataset.t!==padType){sp.dataset.t=padType;sp.innerHTML=glyph(6)}}const pc=clamp(1-p2.blockCd/st.blockCd,0,1);bl.querySelector('b').style.background=pc>=1?'#7ff3ff':`conic-gradient(#7ff3ff ${pc*360}deg,#0008 0)`;
+  const blk=p2.blockCd>0?`חסימה בעוד ${p2.blockCd.toFixed(1)}`:`חסימה מוכנה ${glyph(6)}`;
   const hint=!alive?(myG&&myG.ph==='lobby'?'נפסלת – חוזר עוד רגע…':'נפסלת בסבב הזה – צופה עד הסבב הבא'):
-    p2Weapon===1?`סכין · ${pl2(7)} לדקירה · ${pl2(3)} להחלפה · `+blk:
-    p2.reloadT>0?'טוען… · '+blk:f.ammo<=0?`המחסנית ריקה – ${pl2(2)} לטעינה · `+blk:`כדורים ${f.ammo}/${st.ammo} · ${pl2(2)} לטעינה · `+blk;
-  const he=h.querySelector('.hint');if(he.dataset.t!==hint){he.dataset.t=hint;he.textContent=hint}he.classList.toggle('warn',p2Toast>0);
+    p2Weapon===1?`סכין · ${glyph(7)} לדקירה · ${glyph(3)} להחלפה · `+blk:
+    p2.reloadT>0?'טוען… · '+blk:f.ammo<=0?`המחסנית ריקה – ${glyph(2)} לטעינה · `+blk:`כדורים ${f.ammo}/${st.ammo} · ${glyph(2)} לטעינה · `+blk;
+  const he=h.querySelector('.hint');if(he.dataset.t!==hint){he.dataset.t=hint;he.innerHTML=hint}he.classList.toggle('warn',p2Toast>0);
   h.querySelector('.who').textContent=p2pad?'':'השלט לא מחובר – חבר אותו ולחץ על כפתור';
   for(const el of p2TagEls.values())el.dataset.seen='';
   if(me.g.visible)p2Tag('me',me,nick,dt);for(const[k,r]of rem)if(k!==p2.id&&r.f.g.visible)p2Tag(k,r.f,r.nm,dt);
@@ -1578,7 +1591,7 @@ function upP2Hud(dt){const h=$('#p2hud'),on=coop&&inRoom&&!!p2;document.body.cla
   const pk=$('#p2pick'),pon=p2PickOn();
   if(pon&&p2.offerEp!==myG.ep){p2.offerEp=myG.ep;p2.offer=shuffle(p2Cards.slice()).slice(0,3);p2Sel=0;
     pk.querySelector('.cards').innerHTML=p2.offer.map((ci,i)=>{const c=CARDS[ci];return`<div class="card${c.dm?' dm':''}">${cardIcon(c,'ci')}<h3>${c.n}</h3><p>${c.d}</p><ul>${c.p.map(x=>`<li class="g">+ ${x}</li>`).join('')}${c.m.map(x=>`<li class="r">− ${x}</li>`).join('')}</ul></div>`}).join('');
-    pk.querySelector('.hl').textContent=`${pl2(14)} ${pl2(15)} לבחירה · ${pl2(0)} לאישור`}
+    pk.querySelector('.hl').innerHTML=`${glyph(14)} ${glyph(15)} לבחירה · ${glyph(0)} לאישור`}
   pk.classList.toggle('on',pon);
   if(pon){const P=p2In();let mv=0;if(P.press(14))mv=-1;if(P.press(15))mv=1;const x=P.ax(0);p2Nav-=dt;if(Math.abs(x)>.6&&p2Nav<=0){mv=x>0?1:-1;p2Nav=.3}if(Math.abs(x)<.3)p2Nav=0;
     if(mv)p2Sel=(p2Sel+mv+3)%3;[...pk.querySelectorAll('.card')].forEach((c,i)=>c.classList.toggle('sel',i===p2Sel));
@@ -1591,16 +1604,16 @@ function renderCoop(){const W=innerWidth,H=innerHeight,hw=W/2,r2f=p2&&rem.get(p2
   if(hid)r2f.f.g.visible=true;vm.visible=vmWas;R.setScissorTest(false);R.setViewport(0,0,W,H)}
 // controller check screen
 function openPadTest(){padTest=true;$('#coopov').classList.add('on');$('#menu').classList.remove('on');buildPadTest()}
-function buildPadTest(){for(const b of $('#padtype').children)b.classList.toggle('on',b.dataset.t===padType);
-  $('#padbtns').innerHTML=[0,1,2,3,4,5,6,7,8,9,12,13,14,15,10,11].map(i=>`<span data-i="${i}">${pl2(i)}</span>`).join('');padSeen=new Set();
-  $('#padgo').textContent=`לחץ על כל הכפתורים ובדוק שהם נדלקים, והזז את שתי הסטיקים. כשהכול עובד, לחץ ${pl2(0)} בשלט או על "המשך".`}
+function buildPadTest(){for(const b of $('#padtype').children){b.classList.toggle('on',b.dataset.t===padType);if(!b.dataset.built){b.dataset.built=1;const nm=b.textContent;b.innerHTML=PADICON+`<span class="pn">${nm}</span><span class="pg">${[3,2,1,0].map(i=>glyph(i,b.dataset.t)).join('')}</span>`}}
+  $('#padbtns').innerHTML=[0,1,2,3,4,5,6,7,8,9,12,13,14,15,10,11].map(i=>`<span data-i="${i}">${glyph(i)}</span>`).join('');padSeen=new Set();
+  $('#padgo').innerHTML=`לחץ על כל הכפתורים ובדוק שהם נדלקים, והזז את שתי הסטיקים. כשהכול עובד, לחץ ${glyph(0)} בשלט או על "המשך".`}
 let padSeen=new Set();
 function upPadTest(){const pad=p2pad,P=p2In();$('#padstat').textContent=pad?'מחובר: '+pad.id.replace(/\s*\(.*$/,'').slice(0,60):'חבר את השלט למחשב ולחץ על כפתור כלשהו';$('#padstat').classList.toggle('ok',!!pad);
   $('#coopgo').disabled=!pad;
   for(const el of $('#padbtns').children){const i=+el.dataset.i;if(P.b(i))padSeen.add(i);el.classList.toggle('on',P.b(i));el.classList.toggle('ok',padSeen.has(i))}
   const st=$('#padtest').querySelectorAll('.stk i');[[0,1],[2,3]].forEach(([a,b],k)=>{const x=pad?pad.axes[a]||0:0,y=pad?pad.axes[b]||0:0;st[k].style.transform=`translate(${x*26}px,${y*26}px)`});
   const tr=$('#padtest').querySelectorAll('.trg i');[6,7].forEach((i,k)=>{const v=pad&&pad.buttons[i]?pad.buttons[i].value:0;tr[k].style.width=(v*100)+'%'});
-  $('#padtest').querySelectorAll('.trg span').forEach((s,k)=>s.textContent=pl2(6+k));
+  $('#padtest').querySelectorAll('.trg span').forEach((s,k)=>{if(s.dataset.t!==padType){s.dataset.t=padType;s.innerHTML=glyph(6+k)}});
   if(pad&&P.press(0)&&padSeen.size>1)startCoop()}
 function startCoop(){$('#coopov').classList.remove('on');padTest=false;wakeAudio();nick=getNick();destroyPeer();solo=true;coop=true;code='';myPeer=hostId='solo-me';isHost=true;
   enterRoom();myG.mode='duel';addBot(true);document.body.classList.add('coop');window.__coop=true}
