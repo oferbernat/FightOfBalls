@@ -163,7 +163,7 @@ body.coopon #pick,body.coopon #setend{right:50%}
 </div>
 <div class="stick" id="stL"><i></i></div><div class="stick" id="stR"><i></i></div>
 
-<div class="ov on" id="menu"><div class="inner"><button class="sm" id="langBtn" style="position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;z-index:11">English</button><div id="ver" style="position:fixed;left:10px;bottom:8px;font-size:11px;opacity:.55">גרסה 26.12 · 15:00</div>
+<div class="ov on" id="menu"><div class="inner"><button class="sm" id="langBtn" style="position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;z-index:11">English</button><div id="ver" style="position:fixed;left:10px;bottom:8px;font-size:11px;opacity:.55">גרסה 26.12 · 15:10</div>
   <h1 class="ttl"><span style="color:var(--me)">קרב של</span> <span style="color:var(--blue)">כדורים</span></h1>
   <p class="sub">יריות עם חברים: 1 נגד 1, 2 נגד 2, או כל אחד לעצמו. אחד יוצר חדר ושולח את הקוד, השאר מצטרפים. סט נגמר כשמישהו מגיע ל־5 ניצחונות. מי שמפסיד בסבב בוחר קלף שדרוג, ובסוף מחליטים אם להמשיך.</p>
   <div class="fld"><input id="nick" maxlength="14" placeholder="הכינוי שלך" autocomplete="off"></div>
@@ -1266,7 +1266,7 @@ function net(dt){if(!inRoom)return;
 const big=$('#big'),toastEl=$('#toast');let bigT=0;
 const showBig=(t,d)=>{big.textContent=t;big.style.opacity=1;bigT=d};
 let toastTO=0;const toast=t=>{toastEl.textContent=t;toastEl.style.opacity=1;clearTimeout(toastTO);toastTO=setTimeout(()=>toastEl.style.opacity=0,2200)};
-function winText(w){if(teamsMode())return w===g.tm[myPeer]?'הקבוצה שלך ניצחה':TEAMNAME[w]+' ניצחו';return w===myPeer?'ניצחת':nameOf(w)+' ניצח'}
+function winText(w){if(teamsMode())return!coop&&w===g.tm[myPeer]?'הקבוצה שלך ניצחה':TEAMNAME[w]+' ניצחו';return!coop&&w===myPeer?'ניצחת':nameOf(w)+' ניצח'}
 function onPhase(){if(!g)return;if(g.map!==curMap){buildMap(g.map);clearBullets()}
   if(g.ep!==lastEp&&g.ph==='countdown'){lastEp=g.ep;clearBullets();myDead=null;lobbyDeadT=0;phoenixLeft=me.st.phoenix;poisons=[];slowT=stunT=bloodT=0;burstLeft=0;nextEmp=false;
     if(playing()){const TS=TEAM_SPAWNS.A.concat(TEAM_SPAWNS.B);const si=g.sp[myPeer];let s;if(si!==undefined)s=teamsMode()?TS[si]:SPAWNS[si];else s=SPAWNS[Math.max(0,g.pl.indexOf(myPeer))%SPAWNS.length];
